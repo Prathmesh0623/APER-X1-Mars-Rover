@@ -1,0 +1,12 @@
+AUTONOMOUS TASK STATUS (tasks 1-8)
+  PASS        1 terrain mapping        5932 free, 32 occupied cells
+  PASS        2 waypoint navigation    drove 18.4 m, 4 waypoints passed
+  PASS        3 A* path planning       route found, margin 1.35 m
+  PASS        4 obstacle avoidance     test obstacle detected=True, contact=False, destination reached=True
+  PASS        5 dynamic replanning     3 replans after the obstacle appeared
+  PASS        6 terrain speed control  wheel speeds used [2.5, 4.0, 5.0] rad/s
+  PASS        7 localization           final error 0.09 m
+  PASS        8 mission manager        MISSION_DESTINATION_REACHED: destination reached
+  NOT TESTED = the situation did not occur in this run (try --drop-obstacle).
+
+States: MISSION_INITIALIZATION > MISSION_READY > MISSION_MAPPING > MISSION_PLANNING > MISSION_NAVIGATING > MISSION_REPLANNING > MISSION_NAVIGATING > MISSION_OBSTACLE_AVOIDANCE > MISSION_REPLANNING > MISSION_NAVIGATING > MISSION_OBSTACLE_AVOIDANCE > MISSION_REPLANNING > MISSION_NAVIGATING > MISSION_OBSTACLE_AVOIDANCE > MISSION_NAVIGATING > MISSION_DESTINATION_REACHED

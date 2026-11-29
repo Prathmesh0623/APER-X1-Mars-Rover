@@ -1,0 +1,1946 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<robot name="APER-X1">
+  <material name="chassis_material">
+    <color rgba="0.72 0.74 0.76 1"/>
+  </material>
+  <material name="suspension_material">
+    <color rgba="0.85 0.48 0.16 1"/>
+  </material>
+  <material name="wheel_material">
+    <color rgba="0.12 0.12 0.12 1"/>
+  </material>
+  <material name="steering_material">
+    <color rgba="0.85 0.48 0.16 1"/>
+  </material>
+  <material name="arm_dark">
+    <color rgba="0.25 0.30 0.35 1"/>
+  </material>
+  <material name="arm_light">
+    <color rgba="0.75 0.75 0.78 1"/>
+  </material>
+  <material name="arm_mid">
+    <color rgba="0.55 0.60 0.65 1"/>
+  </material>
+  <material name="gripper_material">
+    <color rgba="0.20 0.20 0.22 1"/>
+  </material>
+  <material name="mast_material">
+    <color rgba="0.25 0.30 0.34 1"/>
+  </material>
+  <material name="mast_column_material">
+    <color rgba="0.75 0.76 0.78 1"/>
+  </material>
+  <material name="sensor_head_material">
+    <color rgba="0.18 0.25 0.32 1"/>
+  </material>
+  <material name="camera_material">
+    <color rgba="0.08 0.08 0.10 1"/>
+  </material>
+  <material name="lens_material">
+    <color rgba="0.10 0.20 0.50 1"/>
+  </material>
+  <material name="lidar_material">
+    <color rgba="0.12 0.75 0.25 1"/>
+  </material>
+  <material name="bin_material">
+    <color rgba="0.24 0.30 0.34 1"/>
+  </material>
+  <material name="bin_inner">
+    <color rgba="0.38 0.43 0.46 1"/>
+  </material>
+  <material name="rail_material">
+    <color rgba="0.62 0.64 0.68 1"/>
+  </material>
+  <material name="actuator_material">
+    <color rgba="0.15 0.40 0.75 1"/>
+  </material>
+  <material name="mount_plate_material">
+    <color rgba="0.30 0.33 0.38 1"/>
+  </material>
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0 0 -0.0142955"/>
+      <mass value="58.2"/>
+      <inertia ixx="8.671" ixy="0" ixz="0" iyy="13.7609" iyz="0" izz="19.4412"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <box size="1.55 1.15 0.52"/>
+      </geometry>
+      <material name="chassis_material"/>
+    </visual>
+    <visual>
+      <origin xyz="0.62 0.59 -0.26"/>
+      <geometry>
+        <box size="0.3 0.03 0.44"/>
+      </geometry>
+      <material name="mount_plate_material"/>
+    </visual>
+    <visual>
+      <origin xyz="0.62 -0.59 -0.26"/>
+      <geometry>
+        <box size="0.3 0.03 0.44"/>
+      </geometry>
+      <material name="mount_plate_material"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.62 0.59 -0.26"/>
+      <geometry>
+        <box size="0.3 0.03 0.44"/>
+      </geometry>
+      <material name="mount_plate_material"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.62 -0.59 -0.26"/>
+      <geometry>
+        <box size="0.3 0.03 0.44"/>
+      </geometry>
+      <material name="mount_plate_material"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="1.55 1.15 0.52"/>
+      </geometry>
+    </collision>
+  </link>
+  <link name="front_left_suspension_carrier">
+    <inertial>
+      <origin xyz="0 -0.170357 0.0628571"/>
+      <mass value="1.4"/>
+      <inertia ixx="0.0242842" ixy="0" ixz="0" iyy="0.0254844" iyz="0.000848571" izz="0.00257315"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 -0.18 0.08"/>
+      <geometry>
+        <box size="0.14 0.04 0.44"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+    <visual>
+      <origin xyz="0 -0.135 0.12"/>
+      <geometry>
+        <box size="0.06 0.05 0.03"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+    <visual>
+      <origin xyz="0 -0.135 -0.12"/>
+      <geometry>
+        <box size="0.06 0.05 0.03"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+  </link>
+  <joint name="front_left_suspension_joint" type="prismatic">
+    <parent link="base_link"/>
+    <child link="front_left_suspension_carrier"/>
+    <origin xyz="0.62 0.9 -0.42"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.1" upper="0.1" effort="350" velocity="0.5"/>
+    <dynamics damping="2.5" friction="0.05"/>
+  </joint>
+  <link name="front_left_spring_visual">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="0.15"/>
+      <inertia ixx="0.00056" ixy="0" ixz="0" iyy="0.00056" iyz="0" izz="0.00012"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <cylinder radius="0.04" length="0.2"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+  </link>
+  <joint name="front_left_spring_visual_fixed" type="fixed">
+    <parent link="base_link"/>
+    <child link="front_left_spring_visual"/>
+    <origin xyz="0.53 0.645 -0.26"/>
+  </joint>
+  <link name="front_left_damper_visual">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="0.2"/>
+      <inertia ixx="0.000830867" ixy="0" ixz="0" iyy="0.000830867" iyz="0" izz="4.84e-05"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <cylinder radius="0.022" length="0.22"/>
+      </geometry>
+      <material name="arm_dark"/>
+    </visual>
+  </link>
+  <joint name="front_left_damper_visual_fixed" type="fixed">
+    <parent link="base_link"/>
+    <child link="front_left_damper_visual"/>
+    <origin xyz="0.71 0.63 -0.26"/>
+  </joint>
+  <link name="front_left_upper_control_arm">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="0.25"/>
+      <inertia ixx="0.000205708" ixy="0" ixz="0" iyy="0.000194271" iyz="0" izz="0.000348937"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <box size="0.09 0.093 0.035"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+  </link>
+  <joint name="front_left_upper_control_arm_fixed" type="fixed">
+    <parent link="front_left_suspension_carrier"/>
+    <child link="front_left_upper_control_arm"/>
+    <origin xyz="0 -0.2465 0.24"/>
+  </joint>
+  <link name="front_left_lower_control_arm">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="0.25"/>
+      <inertia ixx="0.000205708" ixy="0" ixz="0" iyy="0.000194271" iyz="0" izz="0.000348937"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <box size="0.09 0.093 0.035"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+  </link>
+  <joint name="front_left_lower_control_arm_fixed" type="fixed">
+    <parent link="front_left_suspension_carrier"/>
+    <child link="front_left_lower_control_arm"/>
+    <origin xyz="0 -0.2465 0.08"/>
+  </joint>
+  <link name="front_left_steering_knuckle">
+    <inertial>
+      <origin xyz="0 0.0123077 0"/>
+      <mass value="0.65"/>
+      <inertia ixx="0.00195446" ixy="0" ixz="0" iyy="0.00185125" iyz="0" izz="0.000555705"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <cylinder radius="0.03" length="0.2"/>
+      </geometry>
+      <material name="steering_material"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.04 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.05" length="0.02"/>
+      </geometry>
+      <material name="steering_material"/>
+    </visual>
+  </link>
+  <joint name="front_left_steering_joint" type="revolute">
+    <parent link="front_left_suspension_carrier"/>
+    <child link="front_left_steering_knuckle"/>
+    <origin xyz="0 -0.12 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.55" upper="0.55" effort="120" velocity="1.2"/>
+    <dynamics damping="0.7" friction="0.05"/>
+  </joint>
+  <link name="front_left_wheel">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="3"/>
+      <inertia ixx="0.0412" ixy="0" ixz="0" iyy="0.0726" iyz="0" izz="0.0412"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.22" length="0.14"/>
+      </geometry>
+      <material name="wheel_material"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.22" length="0.14"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="front_left_wheel_joint" type="continuous">
+    <parent link="front_left_steering_knuckle"/>
+    <child link="front_left_wheel"/>
+    <origin xyz="0 0.12 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+  <link name="front_right_suspension_carrier">
+    <inertial>
+      <origin xyz="0 0.170357 0.0628571"/>
+      <mass value="1.4"/>
+      <inertia ixx="0.0242842" ixy="0" ixz="0" iyy="0.0254844" iyz="-0.000848571" izz="0.00257315"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0.18 0.08"/>
+      <geometry>
+        <box size="0.14 0.04 0.44"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.135 0.12"/>
+      <geometry>
+        <box size="0.06 0.05 0.03"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.135 -0.12"/>
+      <geometry>
+        <box size="0.06 0.05 0.03"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+  </link>
+  <joint name="front_right_suspension_joint" type="prismatic">
+    <parent link="base_link"/>
+    <child link="front_right_suspension_carrier"/>
+    <origin xyz="0.62 -0.9 -0.42"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.1" upper="0.1" effort="350" velocity="0.5"/>
+    <dynamics damping="2.5" friction="0.05"/>
+  </joint>
+  <link name="front_right_spring_visual">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="0.15"/>
+      <inertia ixx="0.00056" ixy="0" ixz="0" iyy="0.00056" iyz="0" izz="0.00012"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <cylinder radius="0.04" length="0.2"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+  </link>
+  <joint name="front_right_spring_visual_fixed" type="fixed">
+    <parent link="base_link"/>
+    <child link="front_right_spring_visual"/>
+    <origin xyz="0.53 -0.645 -0.26"/>
+  </joint>
+  <link name="front_right_damper_visual">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="0.2"/>
+      <inertia ixx="0.000830867" ixy="0" ixz="0" iyy="0.000830867" iyz="0" izz="4.84e-05"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <cylinder radius="0.022" length="0.22"/>
+      </geometry>
+      <material name="arm_dark"/>
+    </visual>
+  </link>
+  <joint name="front_right_damper_visual_fixed" type="fixed">
+    <parent link="base_link"/>
+    <child link="front_right_damper_visual"/>
+    <origin xyz="0.71 -0.63 -0.26"/>
+  </joint>
+  <link name="front_right_upper_control_arm">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="0.25"/>
+      <inertia ixx="0.000205708" ixy="0" ixz="0" iyy="0.000194271" iyz="0" izz="0.000348937"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <box size="0.09 0.093 0.035"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+  </link>
+  <joint name="front_right_upper_control_arm_fixed" type="fixed">
+    <parent link="front_right_suspension_carrier"/>
+    <child link="front_right_upper_control_arm"/>
+    <origin xyz="0 0.2465 0.24"/>
+  </joint>
+  <link name="front_right_lower_control_arm">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="0.25"/>
+      <inertia ixx="0.000205708" ixy="0" ixz="0" iyy="0.000194271" iyz="0" izz="0.000348937"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <box size="0.09 0.093 0.035"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+  </link>
+  <joint name="front_right_lower_control_arm_fixed" type="fixed">
+    <parent link="front_right_suspension_carrier"/>
+    <child link="front_right_lower_control_arm"/>
+    <origin xyz="0 0.2465 0.08"/>
+  </joint>
+  <link name="front_right_steering_knuckle">
+    <inertial>
+      <origin xyz="0 -0.0123077 0"/>
+      <mass value="0.65"/>
+      <inertia ixx="0.00195446" ixy="0" ixz="0" iyy="0.00185125" iyz="0" izz="0.000555705"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <cylinder radius="0.03" length="0.2"/>
+      </geometry>
+      <material name="steering_material"/>
+    </visual>
+    <visual>
+      <origin xyz="0 -0.04 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.05" length="0.02"/>
+      </geometry>
+      <material name="steering_material"/>
+    </visual>
+  </link>
+  <joint name="front_right_steering_joint" type="revolute">
+    <parent link="front_right_suspension_carrier"/>
+    <child link="front_right_steering_knuckle"/>
+    <origin xyz="0 0.12 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.55" upper="0.55" effort="120" velocity="1.2"/>
+    <dynamics damping="0.7" friction="0.05"/>
+  </joint>
+  <link name="front_right_wheel">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="3"/>
+      <inertia ixx="0.0412" ixy="0" ixz="0" iyy="0.0726" iyz="0" izz="0.0412"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.22" length="0.14"/>
+      </geometry>
+      <material name="wheel_material"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.22" length="0.14"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="front_right_wheel_joint" type="continuous">
+    <parent link="front_right_steering_knuckle"/>
+    <child link="front_right_wheel"/>
+    <origin xyz="0 -0.12 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+  <link name="rear_left_suspension_carrier">
+    <inertial>
+      <origin xyz="0 -0.16431 0.0606897"/>
+      <mass value="1.45"/>
+      <inertia ixx="0.0211374" ixy="0" ixz="0" iyy="0.021616" iyz="0.00138069" izz="0.00348806"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 -0.18 0.08"/>
+      <geometry>
+        <box size="0.14 0.04 0.44"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+    <visual>
+      <origin xyz="0 -0.115 0"/>
+      <geometry>
+        <box size="0.08 0.09 0.08"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+  </link>
+  <joint name="rear_left_suspension_joint" type="prismatic">
+    <parent link="base_link"/>
+    <child link="rear_left_suspension_carrier"/>
+    <origin xyz="-0.62 0.9 -0.42"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.1" upper="0.1" effort="350" velocity="0.5"/>
+    <dynamics damping="2.5" friction="0.05"/>
+  </joint>
+  <link name="rear_left_spring_visual">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="0.15"/>
+      <inertia ixx="0.00056" ixy="0" ixz="0" iyy="0.00056" iyz="0" izz="0.00012"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <cylinder radius="0.04" length="0.2"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+  </link>
+  <joint name="rear_left_spring_visual_fixed" type="fixed">
+    <parent link="base_link"/>
+    <child link="rear_left_spring_visual"/>
+    <origin xyz="-0.71 0.645 -0.26"/>
+  </joint>
+  <link name="rear_left_damper_visual">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="0.2"/>
+      <inertia ixx="0.000830867" ixy="0" ixz="0" iyy="0.000830867" iyz="0" izz="4.84e-05"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <cylinder radius="0.022" length="0.22"/>
+      </geometry>
+      <material name="arm_dark"/>
+    </visual>
+  </link>
+  <joint name="rear_left_damper_visual_fixed" type="fixed">
+    <parent link="base_link"/>
+    <child link="rear_left_damper_visual"/>
+    <origin xyz="-0.53 0.63 -0.26"/>
+  </joint>
+  <link name="rear_left_upper_control_arm">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="0.25"/>
+      <inertia ixx="0.000205708" ixy="0" ixz="0" iyy="0.000194271" iyz="0" izz="0.000348937"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <box size="0.09 0.093 0.035"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+  </link>
+  <joint name="rear_left_upper_control_arm_fixed" type="fixed">
+    <parent link="rear_left_suspension_carrier"/>
+    <child link="rear_left_upper_control_arm"/>
+    <origin xyz="0 -0.2465 0.24"/>
+  </joint>
+  <link name="rear_left_lower_control_arm">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="0.25"/>
+      <inertia ixx="0.000205708" ixy="0" ixz="0" iyy="0.000194271" iyz="0" izz="0.000348937"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <box size="0.09 0.093 0.035"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+  </link>
+  <joint name="rear_left_lower_control_arm_fixed" type="fixed">
+    <parent link="rear_left_suspension_carrier"/>
+    <child link="rear_left_lower_control_arm"/>
+    <origin xyz="0 -0.2465 0.08"/>
+  </joint>
+  <link name="rear_left_wheel">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="3"/>
+      <inertia ixx="0.0412" ixy="0" ixz="0" iyy="0.0726" iyz="0" izz="0.0412"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.22" length="0.14"/>
+      </geometry>
+      <material name="wheel_material"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.22" length="0.14"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rear_left_wheel_joint" type="continuous">
+    <parent link="rear_left_suspension_carrier"/>
+    <child link="rear_left_wheel"/>
+    <origin xyz="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+  <link name="rear_right_suspension_carrier">
+    <inertial>
+      <origin xyz="0 0.16431 0.0606897"/>
+      <mass value="1.45"/>
+      <inertia ixx="0.0211374" ixy="0" ixz="0" iyy="0.021616" iyz="-0.00138069" izz="0.00348806"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0.18 0.08"/>
+      <geometry>
+        <box size="0.14 0.04 0.44"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.115 0"/>
+      <geometry>
+        <box size="0.08 0.09 0.08"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+  </link>
+  <joint name="rear_right_suspension_joint" type="prismatic">
+    <parent link="base_link"/>
+    <child link="rear_right_suspension_carrier"/>
+    <origin xyz="-0.62 -0.9 -0.42"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.1" upper="0.1" effort="350" velocity="0.5"/>
+    <dynamics damping="2.5" friction="0.05"/>
+  </joint>
+  <link name="rear_right_spring_visual">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="0.15"/>
+      <inertia ixx="0.00056" ixy="0" ixz="0" iyy="0.00056" iyz="0" izz="0.00012"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <cylinder radius="0.04" length="0.2"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+  </link>
+  <joint name="rear_right_spring_visual_fixed" type="fixed">
+    <parent link="base_link"/>
+    <child link="rear_right_spring_visual"/>
+    <origin xyz="-0.71 -0.645 -0.26"/>
+  </joint>
+  <link name="rear_right_damper_visual">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="0.2"/>
+      <inertia ixx="0.000830867" ixy="0" ixz="0" iyy="0.000830867" iyz="0" izz="4.84e-05"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <cylinder radius="0.022" length="0.22"/>
+      </geometry>
+      <material name="arm_dark"/>
+    </visual>
+  </link>
+  <joint name="rear_right_damper_visual_fixed" type="fixed">
+    <parent link="base_link"/>
+    <child link="rear_right_damper_visual"/>
+    <origin xyz="-0.53 -0.63 -0.26"/>
+  </joint>
+  <link name="rear_right_upper_control_arm">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="0.25"/>
+      <inertia ixx="0.000205708" ixy="0" ixz="0" iyy="0.000194271" iyz="0" izz="0.000348937"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <box size="0.09 0.093 0.035"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+  </link>
+  <joint name="rear_right_upper_control_arm_fixed" type="fixed">
+    <parent link="rear_right_suspension_carrier"/>
+    <child link="rear_right_upper_control_arm"/>
+    <origin xyz="0 0.2465 0.24"/>
+  </joint>
+  <link name="rear_right_lower_control_arm">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="0.25"/>
+      <inertia ixx="0.000205708" ixy="0" ixz="0" iyy="0.000194271" iyz="0" izz="0.000348937"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <box size="0.09 0.093 0.035"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+  </link>
+  <joint name="rear_right_lower_control_arm_fixed" type="fixed">
+    <parent link="rear_right_suspension_carrier"/>
+    <child link="rear_right_lower_control_arm"/>
+    <origin xyz="0 0.2465 0.08"/>
+  </joint>
+  <link name="rear_right_wheel">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="3"/>
+      <inertia ixx="0.0412" ixy="0" ixz="0" iyy="0.0726" iyz="0" izz="0.0412"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.22" length="0.14"/>
+      </geometry>
+      <material name="wheel_material"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.22" length="0.14"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rear_right_wheel_joint" type="continuous">
+    <parent link="rear_right_suspension_carrier"/>
+    <child link="rear_right_wheel"/>
+    <origin xyz="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+  <link name="sample_bay_housing">
+    <inertial>
+      <origin xyz="-0.0964706 -1.02043e-17 -0.367794"/>
+      <mass value="3.4"/>
+      <inertia ixx="0.10291" ixy="-1.05293e-17" ixz="0.0107515" iyy="0.564254" iyz="1.58466e-19" izz="0.653681"/>
+    </inertial>
+    <visual>
+      <origin xyz="-0.41 0.23 -0.385"/>
+      <geometry>
+        <box size="0.72 0.03 0.06"/>
+      </geometry>
+      <material name="rail_material"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.755 0.23 -0.3075"/>
+      <geometry>
+        <box size="0.03 0.03 0.095"/>
+      </geometry>
+      <material name="mount_plate_material"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.41 0.23 -0.3075"/>
+      <geometry>
+        <box size="0.03 0.03 0.095"/>
+      </geometry>
+      <material name="mount_plate_material"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.065 0.23 -0.3075"/>
+      <geometry>
+        <box size="0.03 0.03 0.095"/>
+      </geometry>
+      <material name="mount_plate_material"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.41 -0.23 -0.385"/>
+      <geometry>
+        <box size="0.72 0.03 0.06"/>
+      </geometry>
+      <material name="rail_material"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.755 -0.23 -0.3075"/>
+      <geometry>
+        <box size="0.03 0.03 0.095"/>
+      </geometry>
+      <material name="mount_plate_material"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.41 -0.23 -0.3075"/>
+      <geometry>
+        <box size="0.03 0.03 0.095"/>
+      </geometry>
+      <material name="mount_plate_material"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.065 -0.23 -0.3075"/>
+      <geometry>
+        <box size="0.03 0.03 0.095"/>
+      </geometry>
+      <material name="mount_plate_material"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.075 0 -0.31"/>
+      <geometry>
+        <box size="0.03 0.1 0.1"/>
+      </geometry>
+      <material name="mount_plate_material"/>
+    </visual>
+    <visual>
+      <origin xyz="0.565 0 -0.31"/>
+      <geometry>
+        <box size="0.03 0.1 0.1"/>
+      </geometry>
+      <material name="mount_plate_material"/>
+    </visual>
+    <visual>
+      <origin xyz="0.26 0 -0.4" rpy="0 1.5708 0"/>
+      <geometry>
+        <cylinder radius="0.04" length="0.64"/>
+      </geometry>
+      <material name="actuator_material"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.41 0.23 -0.385"/>
+      <geometry>
+        <box size="0.72 0.03 0.06"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.755 0.23 -0.3075"/>
+      <geometry>
+        <box size="0.03 0.03 0.095"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.41 0.23 -0.3075"/>
+      <geometry>
+        <box size="0.03 0.03 0.095"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.065 0.23 -0.3075"/>
+      <geometry>
+        <box size="0.03 0.03 0.095"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.41 -0.23 -0.385"/>
+      <geometry>
+        <box size="0.72 0.03 0.06"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.755 -0.23 -0.3075"/>
+      <geometry>
+        <box size="0.03 0.03 0.095"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.41 -0.23 -0.3075"/>
+      <geometry>
+        <box size="0.03 0.03 0.095"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.065 -0.23 -0.3075"/>
+      <geometry>
+        <box size="0.03 0.03 0.095"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.075 0 -0.31"/>
+      <geometry>
+        <box size="0.03 0.1 0.1"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.565 0 -0.31"/>
+      <geometry>
+        <box size="0.03 0.1 0.1"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="sample_bay_housing_fixed_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="sample_bay_housing"/>
+    <origin xyz="0 0 0"/>
+  </joint>
+  <link name="sample_bay_drawer">
+    <inertial>
+      <origin xyz="0.0365942 0 0.0664493"/>
+      <mass value="3.45"/>
+      <inertia ixx="0.0730369" ixy="0" ixz="-0.00234203" iyy="0.196548" iyz="0" izz="0.244055"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <box size="0.55 0.36 0.03"/>
+      </geometry>
+      <material name="bin_inner"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.17 0.105"/>
+      <geometry>
+        <box size="0.55 0.02 0.18"/>
+      </geometry>
+      <material name="bin_material"/>
+    </visual>
+    <visual>
+      <origin xyz="0 -0.17 0.105"/>
+      <geometry>
+        <box size="0.55 0.02 0.18"/>
+      </geometry>
+      <material name="bin_material"/>
+    </visual>
+    <visual>
+      <origin xyz="0.265 0 0.105"/>
+      <geometry>
+        <box size="0.02 0.32 0.18"/>
+      </geometry>
+      <material name="bin_material"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.265 0 0.105"/>
+      <geometry>
+        <box size="0.02 0.32 0.18"/>
+      </geometry>
+      <material name="bin_material"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.195 0.1"/>
+      <geometry>
+        <box size="0.54 0.03 0.05"/>
+      </geometry>
+      <material name="rail_material"/>
+    </visual>
+    <visual>
+      <origin xyz="0 -0.195 0.1"/>
+      <geometry>
+        <box size="0.54 0.03 0.05"/>
+      </geometry>
+      <material name="rail_material"/>
+    </visual>
+    <visual>
+      <origin xyz="0.295 0 0.085"/>
+      <geometry>
+        <box size="0.04 0.08 0.08"/>
+      </geometry>
+      <material name="actuator_material"/>
+    </visual>
+    <visual>
+      <origin xyz="0.645 0 0.085" rpy="0 1.5708 0"/>
+      <geometry>
+        <cylinder radius="0.012" length="0.66"/>
+      </geometry>
+      <material name="arm_light"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.55 0.36 0.03"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0 0.17 0.105"/>
+      <geometry>
+        <box size="0.55 0.02 0.18"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0 -0.17 0.105"/>
+      <geometry>
+        <box size="0.55 0.02 0.18"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0.265 0 0.105"/>
+      <geometry>
+        <box size="0.02 0.32 0.18"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.265 0 0.105"/>
+      <geometry>
+        <box size="0.02 0.32 0.18"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="sample_bay_slide_joint" type="prismatic">
+    <parent link="sample_bay_housing"/>
+    <child link="sample_bay_drawer"/>
+    <origin xyz="-0.425 0 -0.485"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="0" upper="0.45" effort="150" velocity="0.15"/>
+    <dynamics damping="2.0" friction="0.5"/>
+  </joint>
+  <link name="sensor_mast_base">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="1"/>
+      <inertia ixx="0.005" ixy="0" ixz="0" iyy="0.005" iyz="0" izz="0.008"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <cylinder radius="0.09" length="0.12"/>
+      </geometry>
+      <material name="mast_material"/>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="0.09" length="0.12"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="sensor_mast_rotation_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="sensor_mast_base"/>
+    <origin xyz="0.48 0 0.285"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+  <link name="sensor_mast_column">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="1.5"/>
+      <inertia ixx="0.026" ixy="0" ixz="0" iyy="0.026" iyz="0" izz="0.0016"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.225"/>
+      <geometry>
+        <box size="0.08 0.08 0.45"/>
+      </geometry>
+      <material name="mast_column_material"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.225"/>
+      <geometry>
+        <box size="0.08 0.08 0.45"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="sensor_mast_column_fixed" type="fixed">
+    <parent link="sensor_mast_base"/>
+    <child link="sensor_mast_column"/>
+    <origin xyz="0 0 0.06"/>
+  </joint>
+  <link name="sensor_head">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="1.2"/>
+      <inertia ixx="0.004" ixy="0" ixz="0" iyy="0.005" iyz="0" izz="0.006"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <box size="0.22 0.18 0.12"/>
+      </geometry>
+      <material name="sensor_head_material"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.22 0.18 0.12"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="sensor_head_fixed" type="fixed">
+    <parent link="sensor_mast_column"/>
+    <child link="sensor_head"/>
+    <origin xyz="0 0 0.51"/>
+  </joint>
+  <link name="left_stereo_camera">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <box size="0.06 0.05 0.05"/>
+      </geometry>
+      <material name="camera_material"/>
+    </visual>
+    <visual>
+      <origin xyz="0.035 0 0" rpy="0 1.5708 0"/>
+      <geometry>
+        <cylinder radius="0.017" length="0.012"/>
+      </geometry>
+      <material name="lens_material"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.06 0.05 0.05"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_camera_fixed" type="fixed">
+    <parent link="sensor_head"/>
+    <child link="left_stereo_camera"/>
+    <origin xyz="0.14 0.05 0"/>
+  </joint>
+  <link name="right_stereo_camera">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <box size="0.06 0.05 0.05"/>
+      </geometry>
+      <material name="camera_material"/>
+    </visual>
+    <visual>
+      <origin xyz="0.035 0 0" rpy="0 1.5708 0"/>
+      <geometry>
+        <cylinder radius="0.017" length="0.012"/>
+      </geometry>
+      <material name="lens_material"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.06 0.05 0.05"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_camera_fixed" type="fixed">
+    <parent link="sensor_head"/>
+    <child link="right_stereo_camera"/>
+    <origin xyz="0.14 -0.05 0"/>
+  </joint>
+  <link name="lidar_sensor">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="0.15"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <cylinder radius="0.045" length="0.07"/>
+      </geometry>
+      <material name="lidar_material"/>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="0.045" length="0.07"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="lidar_fixed" type="fixed">
+    <parent link="sensor_head"/>
+    <child link="lidar_sensor"/>
+    <origin xyz="-0.04 0 0.095"/>
+  </joint>
+  <link name="fl_arm_base_link">
+    <inertial>
+      <origin xyz="0 0 .06"/>
+      <mass value="2"/>
+      <inertia ixx="0.0074" ixy="0" ixz="0" iyy="0.0074" iyz="0" izz="0.01"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 .06"/>
+      <geometry>
+        <cylinder radius="0.09" length="0.12"/>
+      </geometry>
+      <material name="arm_dark"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 .12"/>
+      <geometry>
+        <box size="0.08 0.14 0.12"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 .06"/>
+      <geometry>
+        <cylinder radius="0.09" length="0.12"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fl_arm_base_rotation_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="fl_arm_base_link"/>
+    <origin xyz="0.62 0.43 0.265" rpy="0 0 0.52392"/>
+    <axis xyz="0 0 1"/>
+    <dynamics damping="1.0" friction="0.05"/>
+  </joint>
+  <link name="fl_upper_arm_link">
+    <inertial>
+      <origin xyz="0.225 0 0"/>
+      <mass value="1.8"/>
+      <inertia ixx="0.0017" ixy="0" ixz="0" iyy="0.03111" iyz="0" izz="0.03134"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.225 0 0"/>
+      <geometry>
+        <box size="0.45 0.08 0.07"/>
+      </geometry>
+      <material name="arm_light"/>
+    </visual>
+    <collision>
+      <origin xyz="0.225 0 0"/>
+      <geometry>
+        <box size="0.45 0.08 0.07"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fl_arm_shoulder_joint" type="revolute">
+    <parent link="fl_arm_base_link"/>
+    <child link="fl_upper_arm_link"/>
+    <origin xyz="0 0 0.18"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.6" upper="1.6" effort="150" velocity="1.5"/>
+    <dynamics damping="0.5" friction="0.05"/>
+  </joint>
+  <link name="fl_forearm_link">
+    <inertial>
+      <origin xyz="0.225 0 0"/>
+      <mass value="1.2"/>
+      <inertia ixx="0.00085" ixy="0" ixz="0" iyy="0.02061" iyz="0" izz="0.02074"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.225 0 0"/>
+      <geometry>
+        <box size="0.45 0.07 0.06"/>
+      </geometry>
+      <material name="arm_mid"/>
+    </visual>
+    <collision>
+      <origin xyz="0.225 0 0"/>
+      <geometry>
+        <box size="0.45 0.07 0.06"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fl_arm_elbow_joint" type="revolute">
+    <parent link="fl_upper_arm_link"/>
+    <child link="fl_forearm_link"/>
+    <origin xyz="0.45 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.9" upper="2.9" effort="100" velocity="1.5"/>
+    <dynamics damping="0.5" friction="0.05"/>
+  </joint>
+  <link name="fl_arm_wrist_link">
+    <inertial>
+      <origin xyz="0.06 0 0"/>
+      <mass value="0.5"/>
+      <inertia ixx="0.00033" ixy="0" ixz="0" iyy="0.00075" iyz="0" izz="0.00078"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.06 0 0"/>
+      <geometry>
+        <box size="0.12 0.065 0.06"/>
+      </geometry>
+      <material name="arm_dark"/>
+    </visual>
+    <visual>
+      <origin xyz="0.06 0 .045"/>
+      <geometry>
+        <box size="0.05 0.04 0.04"/>
+      </geometry>
+      <material name="camera_material"/>
+    </visual>
+    <visual>
+      <origin xyz="0.088 0 .045" rpy="0 1.5708 0"/>
+      <geometry>
+        <cylinder radius="0.014" length="0.008"/>
+      </geometry>
+      <material name="lens_material"/>
+    </visual>
+    <collision>
+      <origin xyz="0.06 0 0"/>
+      <geometry>
+        <box size="0.12 0.065 0.06"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fl_arm_wrist_joint" type="revolute">
+    <parent link="fl_forearm_link"/>
+    <child link="fl_arm_wrist_link"/>
+    <origin xyz="0.45 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.4" upper="2.4" effort="40" velocity="2.0"/>
+    <dynamics damping="0.3" friction="0.05"/>
+  </joint>
+  <link name="fl_gripper_palm_link">
+    <inertial>
+      <origin xyz="0.03 0 0"/>
+      <mass value="0.25"/>
+      <inertia ixx="0.0003" ixy="0" ixz="0" iyy="0.0003" iyz="0" izz="0.0004"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.03 0 0"/>
+      <geometry>
+        <box size="0.06 0.12 0.04"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+    <collision>
+      <origin xyz="0.03 0 0"/>
+      <geometry>
+        <box size="0.06 0.12 0.04"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fl_gripper_mount_joint" type="fixed">
+    <parent link="fl_arm_wrist_link"/>
+    <child link="fl_gripper_palm_link"/>
+    <origin xyz="0.12 0 0"/>
+  </joint>
+  <link name="fl_gripper_left_finger">
+    <inertial>
+      <origin xyz="0.04 0 0"/>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.04 0 0"/>
+      <geometry>
+        <box size="0.08 0.02 0.035"/>
+      </geometry>
+      <material name="gripper_material"/>
+    </visual>
+    <collision>
+      <origin xyz="0.04 0 0"/>
+      <geometry>
+        <box size="0.08 0.02 0.035"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fl_gripper_left_joint" type="prismatic">
+    <parent link="fl_gripper_palm_link"/>
+    <child link="fl_gripper_left_finger"/>
+    <origin xyz="0.06 0.04 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="0.04" effort="20" velocity="0.1"/>
+    <dynamics damping="0.2" friction="0.05"/>
+  </joint>
+  <link name="fl_gripper_right_finger">
+    <inertial>
+      <origin xyz="0.04 0 0"/>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.04 0 0"/>
+      <geometry>
+        <box size="0.08 0.02 0.035"/>
+      </geometry>
+      <material name="gripper_material"/>
+    </visual>
+    <collision>
+      <origin xyz="0.04 0 0"/>
+      <geometry>
+        <box size="0.08 0.02 0.035"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fl_gripper_right_joint" type="prismatic">
+    <parent link="fl_gripper_palm_link"/>
+    <child link="fl_gripper_right_finger"/>
+    <origin xyz="0.06 -0.04 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="0" upper="0.04" effort="20" velocity="0.1"/>
+    <dynamics damping="0.2" friction="0.05"/>
+  </joint>
+  <link name="fr_arm_base_link">
+    <inertial>
+      <origin xyz="0 0 .06"/>
+      <mass value="2"/>
+      <inertia ixx="0.0074" ixy="0" ixz="0" iyy="0.0074" iyz="0" izz="0.01"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 .06"/>
+      <geometry>
+        <cylinder radius="0.09" length="0.12"/>
+      </geometry>
+      <material name="arm_dark"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 .12"/>
+      <geometry>
+        <box size="0.08 0.14 0.12"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 .06"/>
+      <geometry>
+        <cylinder radius="0.09" length="0.12"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fr_arm_base_rotation_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="fr_arm_base_link"/>
+    <origin xyz="0.62 -0.43 0.265" rpy="0 0 -0.52392"/>
+    <axis xyz="0 0 1"/>
+    <dynamics damping="1.0" friction="0.05"/>
+  </joint>
+  <link name="fr_upper_arm_link">
+    <inertial>
+      <origin xyz="0.225 0 0"/>
+      <mass value="1.8"/>
+      <inertia ixx="0.0017" ixy="0" ixz="0" iyy="0.03111" iyz="0" izz="0.03134"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.225 0 0"/>
+      <geometry>
+        <box size="0.45 0.08 0.07"/>
+      </geometry>
+      <material name="arm_light"/>
+    </visual>
+    <collision>
+      <origin xyz="0.225 0 0"/>
+      <geometry>
+        <box size="0.45 0.08 0.07"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fr_arm_shoulder_joint" type="revolute">
+    <parent link="fr_arm_base_link"/>
+    <child link="fr_upper_arm_link"/>
+    <origin xyz="0 0 0.18"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.6" upper="1.6" effort="150" velocity="1.5"/>
+    <dynamics damping="0.5" friction="0.05"/>
+  </joint>
+  <link name="fr_forearm_link">
+    <inertial>
+      <origin xyz="0.225 0 0"/>
+      <mass value="1.2"/>
+      <inertia ixx="0.00085" ixy="0" ixz="0" iyy="0.02061" iyz="0" izz="0.02074"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.225 0 0"/>
+      <geometry>
+        <box size="0.45 0.07 0.06"/>
+      </geometry>
+      <material name="arm_mid"/>
+    </visual>
+    <collision>
+      <origin xyz="0.225 0 0"/>
+      <geometry>
+        <box size="0.45 0.07 0.06"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fr_arm_elbow_joint" type="revolute">
+    <parent link="fr_upper_arm_link"/>
+    <child link="fr_forearm_link"/>
+    <origin xyz="0.45 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.9" upper="2.9" effort="100" velocity="1.5"/>
+    <dynamics damping="0.5" friction="0.05"/>
+  </joint>
+  <link name="fr_arm_wrist_link">
+    <inertial>
+      <origin xyz="0.06 0 0"/>
+      <mass value="0.5"/>
+      <inertia ixx="0.00033" ixy="0" ixz="0" iyy="0.00075" iyz="0" izz="0.00078"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.06 0 0"/>
+      <geometry>
+        <box size="0.12 0.065 0.06"/>
+      </geometry>
+      <material name="arm_dark"/>
+    </visual>
+    <visual>
+      <origin xyz="0.06 0 .045"/>
+      <geometry>
+        <box size="0.05 0.04 0.04"/>
+      </geometry>
+      <material name="camera_material"/>
+    </visual>
+    <visual>
+      <origin xyz="0.088 0 .045" rpy="0 1.5708 0"/>
+      <geometry>
+        <cylinder radius="0.014" length="0.008"/>
+      </geometry>
+      <material name="lens_material"/>
+    </visual>
+    <collision>
+      <origin xyz="0.06 0 0"/>
+      <geometry>
+        <box size="0.12 0.065 0.06"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fr_arm_wrist_joint" type="revolute">
+    <parent link="fr_forearm_link"/>
+    <child link="fr_arm_wrist_link"/>
+    <origin xyz="0.45 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.4" upper="2.4" effort="40" velocity="2.0"/>
+    <dynamics damping="0.3" friction="0.05"/>
+  </joint>
+  <link name="fr_gripper_palm_link">
+    <inertial>
+      <origin xyz="0.03 0 0"/>
+      <mass value="0.25"/>
+      <inertia ixx="0.0003" ixy="0" ixz="0" iyy="0.0003" iyz="0" izz="0.0004"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.03 0 0"/>
+      <geometry>
+        <box size="0.06 0.12 0.04"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+    <collision>
+      <origin xyz="0.03 0 0"/>
+      <geometry>
+        <box size="0.06 0.12 0.04"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fr_gripper_mount_joint" type="fixed">
+    <parent link="fr_arm_wrist_link"/>
+    <child link="fr_gripper_palm_link"/>
+    <origin xyz="0.12 0 0"/>
+  </joint>
+  <link name="fr_gripper_left_finger">
+    <inertial>
+      <origin xyz="0.04 0 0"/>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.04 0 0"/>
+      <geometry>
+        <box size="0.08 0.02 0.035"/>
+      </geometry>
+      <material name="gripper_material"/>
+    </visual>
+    <collision>
+      <origin xyz="0.04 0 0"/>
+      <geometry>
+        <box size="0.08 0.02 0.035"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fr_gripper_left_joint" type="prismatic">
+    <parent link="fr_gripper_palm_link"/>
+    <child link="fr_gripper_left_finger"/>
+    <origin xyz="0.06 0.04 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="0.04" effort="20" velocity="0.1"/>
+    <dynamics damping="0.2" friction="0.05"/>
+  </joint>
+  <link name="fr_gripper_right_finger">
+    <inertial>
+      <origin xyz="0.04 0 0"/>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.04 0 0"/>
+      <geometry>
+        <box size="0.08 0.02 0.035"/>
+      </geometry>
+      <material name="gripper_material"/>
+    </visual>
+    <collision>
+      <origin xyz="0.04 0 0"/>
+      <geometry>
+        <box size="0.08 0.02 0.035"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fr_gripper_right_joint" type="prismatic">
+    <parent link="fr_gripper_palm_link"/>
+    <child link="fr_gripper_right_finger"/>
+    <origin xyz="0.06 -0.04 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="0" upper="0.04" effort="20" velocity="0.1"/>
+    <dynamics damping="0.2" friction="0.05"/>
+  </joint>
+  <link name="rl_arm_base_link">
+    <inertial>
+      <origin xyz="0 0 .06"/>
+      <mass value="2"/>
+      <inertia ixx="0.0074" ixy="0" ixz="0" iyy="0.0074" iyz="0" izz="0.01"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 .06"/>
+      <geometry>
+        <cylinder radius="0.09" length="0.12"/>
+      </geometry>
+      <material name="arm_dark"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 .12"/>
+      <geometry>
+        <box size="0.08 0.14 0.12"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 .06"/>
+      <geometry>
+        <cylinder radius="0.09" length="0.12"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rl_arm_base_rotation_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="rl_arm_base_link"/>
+    <origin xyz="-0.62 0.43 0.265" rpy="0 0 2.61767"/>
+    <axis xyz="0 0 1"/>
+    <dynamics damping="1.0" friction="0.05"/>
+  </joint>
+  <link name="rl_upper_arm_link">
+    <inertial>
+      <origin xyz="0.225 0 0"/>
+      <mass value="1.8"/>
+      <inertia ixx="0.0017" ixy="0" ixz="0" iyy="0.03111" iyz="0" izz="0.03134"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.225 0 0"/>
+      <geometry>
+        <box size="0.45 0.08 0.07"/>
+      </geometry>
+      <material name="arm_light"/>
+    </visual>
+    <collision>
+      <origin xyz="0.225 0 0"/>
+      <geometry>
+        <box size="0.45 0.08 0.07"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rl_arm_shoulder_joint" type="revolute">
+    <parent link="rl_arm_base_link"/>
+    <child link="rl_upper_arm_link"/>
+    <origin xyz="0 0 0.18"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.6" upper="1.6" effort="150" velocity="1.5"/>
+    <dynamics damping="0.5" friction="0.05"/>
+  </joint>
+  <link name="rl_forearm_link">
+    <inertial>
+      <origin xyz="0.225 0 0"/>
+      <mass value="1.2"/>
+      <inertia ixx="0.00085" ixy="0" ixz="0" iyy="0.02061" iyz="0" izz="0.02074"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.225 0 0"/>
+      <geometry>
+        <box size="0.45 0.07 0.06"/>
+      </geometry>
+      <material name="arm_mid"/>
+    </visual>
+    <collision>
+      <origin xyz="0.225 0 0"/>
+      <geometry>
+        <box size="0.45 0.07 0.06"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rl_arm_elbow_joint" type="revolute">
+    <parent link="rl_upper_arm_link"/>
+    <child link="rl_forearm_link"/>
+    <origin xyz="0.45 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.9" upper="2.9" effort="100" velocity="1.5"/>
+    <dynamics damping="0.5" friction="0.05"/>
+  </joint>
+  <link name="rl_arm_wrist_link">
+    <inertial>
+      <origin xyz="0.06 0 0"/>
+      <mass value="0.5"/>
+      <inertia ixx="0.00033" ixy="0" ixz="0" iyy="0.00075" iyz="0" izz="0.00078"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.06 0 0"/>
+      <geometry>
+        <box size="0.12 0.065 0.06"/>
+      </geometry>
+      <material name="arm_dark"/>
+    </visual>
+    <visual>
+      <origin xyz="0.06 0 .045"/>
+      <geometry>
+        <box size="0.05 0.04 0.04"/>
+      </geometry>
+      <material name="camera_material"/>
+    </visual>
+    <visual>
+      <origin xyz="0.088 0 .045" rpy="0 1.5708 0"/>
+      <geometry>
+        <cylinder radius="0.014" length="0.008"/>
+      </geometry>
+      <material name="lens_material"/>
+    </visual>
+    <collision>
+      <origin xyz="0.06 0 0"/>
+      <geometry>
+        <box size="0.12 0.065 0.06"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rl_arm_wrist_joint" type="revolute">
+    <parent link="rl_forearm_link"/>
+    <child link="rl_arm_wrist_link"/>
+    <origin xyz="0.45 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.4" upper="2.4" effort="40" velocity="2.0"/>
+    <dynamics damping="0.3" friction="0.05"/>
+  </joint>
+  <link name="rl_gripper_palm_link">
+    <inertial>
+      <origin xyz="0.03 0 0"/>
+      <mass value="0.25"/>
+      <inertia ixx="0.0003" ixy="0" ixz="0" iyy="0.0003" iyz="0" izz="0.0004"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.03 0 0"/>
+      <geometry>
+        <box size="0.06 0.12 0.04"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+    <collision>
+      <origin xyz="0.03 0 0"/>
+      <geometry>
+        <box size="0.06 0.12 0.04"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rl_gripper_mount_joint" type="fixed">
+    <parent link="rl_arm_wrist_link"/>
+    <child link="rl_gripper_palm_link"/>
+    <origin xyz="0.12 0 0"/>
+  </joint>
+  <link name="rl_gripper_left_finger">
+    <inertial>
+      <origin xyz="0.04 0 0"/>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.04 0 0"/>
+      <geometry>
+        <box size="0.08 0.02 0.035"/>
+      </geometry>
+      <material name="gripper_material"/>
+    </visual>
+    <collision>
+      <origin xyz="0.04 0 0"/>
+      <geometry>
+        <box size="0.08 0.02 0.035"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rl_gripper_left_joint" type="prismatic">
+    <parent link="rl_gripper_palm_link"/>
+    <child link="rl_gripper_left_finger"/>
+    <origin xyz="0.06 0.04 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="0.04" effort="20" velocity="0.1"/>
+    <dynamics damping="0.2" friction="0.05"/>
+  </joint>
+  <link name="rl_gripper_right_finger">
+    <inertial>
+      <origin xyz="0.04 0 0"/>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.04 0 0"/>
+      <geometry>
+        <box size="0.08 0.02 0.035"/>
+      </geometry>
+      <material name="gripper_material"/>
+    </visual>
+    <collision>
+      <origin xyz="0.04 0 0"/>
+      <geometry>
+        <box size="0.08 0.02 0.035"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rl_gripper_right_joint" type="prismatic">
+    <parent link="rl_gripper_palm_link"/>
+    <child link="rl_gripper_right_finger"/>
+    <origin xyz="0.06 -0.04 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="0" upper="0.04" effort="20" velocity="0.1"/>
+    <dynamics damping="0.2" friction="0.05"/>
+  </joint>
+  <link name="rr_arm_base_link">
+    <inertial>
+      <origin xyz="0 0 .06"/>
+      <mass value="2"/>
+      <inertia ixx="0.0074" ixy="0" ixz="0" iyy="0.0074" iyz="0" izz="0.01"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 .06"/>
+      <geometry>
+        <cylinder radius="0.09" length="0.12"/>
+      </geometry>
+      <material name="arm_dark"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 .12"/>
+      <geometry>
+        <box size="0.08 0.14 0.12"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 .06"/>
+      <geometry>
+        <cylinder radius="0.09" length="0.12"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rr_arm_base_rotation_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="rr_arm_base_link"/>
+    <origin xyz="-0.62 -0.43 0.265" rpy="0 0 -2.61767"/>
+    <axis xyz="0 0 1"/>
+    <dynamics damping="1.0" friction="0.05"/>
+  </joint>
+  <link name="rr_upper_arm_link">
+    <inertial>
+      <origin xyz="0.225 0 0"/>
+      <mass value="1.8"/>
+      <inertia ixx="0.0017" ixy="0" ixz="0" iyy="0.03111" iyz="0" izz="0.03134"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.225 0 0"/>
+      <geometry>
+        <box size="0.45 0.08 0.07"/>
+      </geometry>
+      <material name="arm_light"/>
+    </visual>
+    <collision>
+      <origin xyz="0.225 0 0"/>
+      <geometry>
+        <box size="0.45 0.08 0.07"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rr_arm_shoulder_joint" type="revolute">
+    <parent link="rr_arm_base_link"/>
+    <child link="rr_upper_arm_link"/>
+    <origin xyz="0 0 0.18"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.6" upper="1.6" effort="150" velocity="1.5"/>
+    <dynamics damping="0.5" friction="0.05"/>
+  </joint>
+  <link name="rr_forearm_link">
+    <inertial>
+      <origin xyz="0.225 0 0"/>
+      <mass value="1.2"/>
+      <inertia ixx="0.00085" ixy="0" ixz="0" iyy="0.02061" iyz="0" izz="0.02074"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.225 0 0"/>
+      <geometry>
+        <box size="0.45 0.07 0.06"/>
+      </geometry>
+      <material name="arm_mid"/>
+    </visual>
+    <collision>
+      <origin xyz="0.225 0 0"/>
+      <geometry>
+        <box size="0.45 0.07 0.06"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rr_arm_elbow_joint" type="revolute">
+    <parent link="rr_upper_arm_link"/>
+    <child link="rr_forearm_link"/>
+    <origin xyz="0.45 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.9" upper="2.9" effort="100" velocity="1.5"/>
+    <dynamics damping="0.5" friction="0.05"/>
+  </joint>
+  <link name="rr_arm_wrist_link">
+    <inertial>
+      <origin xyz="0.06 0 0"/>
+      <mass value="0.5"/>
+      <inertia ixx="0.00033" ixy="0" ixz="0" iyy="0.00075" iyz="0" izz="0.00078"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.06 0 0"/>
+      <geometry>
+        <box size="0.12 0.065 0.06"/>
+      </geometry>
+      <material name="arm_dark"/>
+    </visual>
+    <visual>
+      <origin xyz="0.06 0 .045"/>
+      <geometry>
+        <box size="0.05 0.04 0.04"/>
+      </geometry>
+      <material name="camera_material"/>
+    </visual>
+    <visual>
+      <origin xyz="0.088 0 .045" rpy="0 1.5708 0"/>
+      <geometry>
+        <cylinder radius="0.014" length="0.008"/>
+      </geometry>
+      <material name="lens_material"/>
+    </visual>
+    <collision>
+      <origin xyz="0.06 0 0"/>
+      <geometry>
+        <box size="0.12 0.065 0.06"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rr_arm_wrist_joint" type="revolute">
+    <parent link="rr_forearm_link"/>
+    <child link="rr_arm_wrist_link"/>
+    <origin xyz="0.45 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.4" upper="2.4" effort="40" velocity="2.0"/>
+    <dynamics damping="0.3" friction="0.05"/>
+  </joint>
+  <link name="rr_gripper_palm_link">
+    <inertial>
+      <origin xyz="0.03 0 0"/>
+      <mass value="0.25"/>
+      <inertia ixx="0.0003" ixy="0" ixz="0" iyy="0.0003" iyz="0" izz="0.0004"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.03 0 0"/>
+      <geometry>
+        <box size="0.06 0.12 0.04"/>
+      </geometry>
+      <material name="suspension_material"/>
+    </visual>
+    <collision>
+      <origin xyz="0.03 0 0"/>
+      <geometry>
+        <box size="0.06 0.12 0.04"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rr_gripper_mount_joint" type="fixed">
+    <parent link="rr_arm_wrist_link"/>
+    <child link="rr_gripper_palm_link"/>
+    <origin xyz="0.12 0 0"/>
+  </joint>
+  <link name="rr_gripper_left_finger">
+    <inertial>
+      <origin xyz="0.04 0 0"/>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.04 0 0"/>
+      <geometry>
+        <box size="0.08 0.02 0.035"/>
+      </geometry>
+      <material name="gripper_material"/>
+    </visual>
+    <collision>
+      <origin xyz="0.04 0 0"/>
+      <geometry>
+        <box size="0.08 0.02 0.035"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rr_gripper_left_joint" type="prismatic">
+    <parent link="rr_gripper_palm_link"/>
+    <child link="rr_gripper_left_finger"/>
+    <origin xyz="0.06 0.04 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="0.04" effort="20" velocity="0.1"/>
+    <dynamics damping="0.2" friction="0.05"/>
+  </joint>
+  <link name="rr_gripper_right_finger">
+    <inertial>
+      <origin xyz="0.04 0 0"/>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.04 0 0"/>
+      <geometry>
+        <box size="0.08 0.02 0.035"/>
+      </geometry>
+      <material name="gripper_material"/>
+    </visual>
+    <collision>
+      <origin xyz="0.04 0 0"/>
+      <geometry>
+        <box size="0.08 0.02 0.035"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rr_gripper_right_joint" type="prismatic">
+    <parent link="rr_gripper_palm_link"/>
+    <child link="rr_gripper_right_finger"/>
+    <origin xyz="0.06 -0.04 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="0" upper="0.04" effort="20" velocity="0.1"/>
+    <dynamics damping="0.2" friction="0.05"/>
+  </joint>
+</robot>
