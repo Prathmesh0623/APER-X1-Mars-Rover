@@ -120,6 +120,13 @@ python main_aper_mars.py --autonomy-only --realtime --block-route
 
 This runs the autonomy-only scenario in real time and enables the blocked-route test.
 
+### 4. Run mars Science exploration 
+
+```powershell
+ python main2_mars_exploration.py
+ ```
+these runs the science exploration and rturn back to base with self navigation
+
 > Run each command separately. The two obstacle options are separate test scenarios.
 
 ## Running Notes
@@ -134,4 +141,5 @@ This runs the autonomy-only scenario in real time and enables the blocked-route 
 APER-X1 was created as a hands-on learning project to explore how rover mechanics, sensors, perception, localization, path planning, manipulation, and mission-level autonomy can work together in a simulated planetary exploration task.
 
 The project focuses on simulation, integration, experimentation, and problem-solving in robotics and Physical AI.
+
 
