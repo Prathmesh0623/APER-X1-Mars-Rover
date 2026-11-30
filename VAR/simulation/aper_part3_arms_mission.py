@@ -1,19 +1,4 @@
-"""
-APER-X1 Mars rover | Part 3 of 4 : arms, sampling, drill, tests and the mission
-===============================================================================
-Functionality in this file
-    1. Robotic arm control - IK, collision check, fold / unfold (ArmController)
-    2. Sample collection - grasp an object, place it in the sample bay (SampleCollector)
-    3. Drill - slide out, drill, retract (Drill)
-    4. Basic navigation with obstacle avoidance (Navigator)
-    5. Subsystem tests - env, drive, suspension, steering, arms, mast, lidar,
-       perception, drill, gps (Tests)
-    6. Mission sequence - powered landing, forward / turn / backward, roaming,
-       shutdown and summary (Mission)
-    7. Test selector (run_tests)
 
-Needs part 1 and part 2.
-"""
 
 from __future__ import annotations
 import math
@@ -35,16 +20,16 @@ from simulation.aper_part1_rover_base import (
 from simulation.aper_part2_sensing_sim import Perception, Sim
 
 
-# ===========================================================================
-# Robotic arms: planning (separate ghost client), motion and grasping
-# ===========================================================================
+                                                                             
+                                                                     
+                                                                             
 
 class ArmController:
     def __init__(self, sim: Sim):
         self.sim, self.m = sim, sim.model
         self._mounts, self._urdf_root, self._others = {}, None, {}
-        # A second, physics-free copy of the rover is used only to test poses,
-        # so the real rover is never teleported.
+                                                                              
+                                                
         self.ghost_cid = p.connect(p.DIRECT)
         body = p.loadURDF(str(sim.urdf_path), useFixedBase=True,
                           flags=p.URDF_USE_INERTIA_FROM_FILE,
@@ -65,7 +50,7 @@ class ArmController:
         """Pose of the arm base joint frame in the rover frame (no yaw applied)."""
         if arm not in self._mounts:
             info = self.m.info[self.m.j(f"{arm}_arm_base_rotation_joint")]
-            # Read from the URDF: p.getJointInfo reports offsets relative to the parent COM.
+                                                                                            
             if self._urdf_root is None:
                 self._urdf_root = ET.parse(self.sim.urdf_path).getroot()
             origin = self._urdf_root.find(f"joint[@name='{info[1].decode()}']/origin")
@@ -83,7 +68,7 @@ class ArmController:
         z = target_base[2] - mz - SHOULDER_HEIGHT
         yaw, reach = math.atan2(y, x), math.hypot(x, y)
         u = reach - TOOL_LENGTH * math.cos(pitch)
-        v = -(z + TOOL_LENGTH * math.sin(pitch))        # down positive
+        v = -(z + TOOL_LENGTH * math.sin(pitch))                       
         cos_e = (u * u + v * v - UPPER_ARM ** 2 - FOREARM ** 2) / (2 * UPPER_ARM * FOREARM)
         if abs(cos_e) > 1.0:
             return []
@@ -92,7 +77,7 @@ class ArmController:
             shoulder = math.atan2(v, u) - math.atan2(FOREARM * math.sin(elbow),
                                                      UPPER_ARM + FOREARM * math.cos(elbow))
             q = [yaw, wrap_angle(shoulder), elbow, wrap_angle(pitch - shoulder - elbow)]
-            # The base joint is continuous: take the turn nearest the current angle.
+                                                                                    
             q[0] += 2 * math.pi * round((self.angles(arm)[0] - q[0]) / (2 * math.pi))
             if all(self.m.limits(n)[0] <= a <= self.m.limits(n)[1]
                    for n, a in zip(self.joint_names(arm), q)):
@@ -139,7 +124,7 @@ class ArmController:
                                           physicsClientId=cid):
                         other = next(n for n, v in g.links.items() if v == j)
                         return f"{name} would hit {other}"
-            for name in names[:3]:       # ground clearance of the non-tool links
+            for name in names[:3]:                                               
                 local, _ = g.link_pose(name)
                 world, _ = p.multiplyTransforms(base_pos, base_orn, local, (0, 0, 0, 1))
                 if world[2] - float(self.sim.height_at(world[0], world[1])) < 0.05:
@@ -193,7 +178,7 @@ class ArmController:
             self.sim.step()
         return True
 
-    # Individual joint commands ------------------------------------------------
+                                                                                
     def _move_one(self, arm, index, angle):
         goal = self.angles(arm)
         goal[index] = angle
@@ -228,7 +213,7 @@ class ArmController:
         target = list(ARM_FOLDED)
         target[0] = 2 * math.pi * round(self.angles(arm)[0] / (2 * math.pi))
         self.sim.set_gripper(arm, GRIPPER_CLOSED)
-        # Lift first, then turn the base, then tuck: keeps the tool high.
+                                                                         
         now = self.angles(arm)
         ok = True
         if abs(wrap_angle(now[0])) > 0.1:
@@ -262,7 +247,7 @@ class SampleCollector:
         self.ARM, self.from_tray = arm, from_tray
         self.rock = self.ledge = None
         self.ground_reachable = False
-        self.bay_y = 0.09 if arm in ("fl", "rl") else -0.09   # each arm drops on its own side
+        self.bay_y = 0.09 if arm in ("fl", "rl") else -0.09                                   
 
     def to_base(self, world):
         pos, orn = self.m.base_pose()
@@ -272,7 +257,7 @@ class SampleCollector:
     def _solution(self, target_base, pitches=(1.57, 1.35, 1.15)):
         for pitch in pitches:
             for q in self.arms.solve_ik(self.ARM, target_base, pitch):
-                if q[2] > 0:       # elbow-up posture
+                if q[2] > 0:                         
                     return q, pitch
         return None, None
 
@@ -366,7 +351,7 @@ class SampleCollector:
             centre, heading = self._choose_site(SAMPLE_LEDGE_HEIGHT)
             if centre is None:
                 return False, "no reachable collection site beside the rover"
-            # Sample and ledge are test objects placed by this script, not terrain rocks.
+                                                                                         
             self._spawn_sample(centre, heading)
         sim.run(0.6)
         sim.arm_state[arm] = "collecting"
@@ -389,12 +374,12 @@ class SampleCollector:
             if not all(contacts):
                 return False, f"grasp failed, finger contacts left/right={contacts}"
 
-            # Both fingers touch: lock the *current* relative pose (nothing is moved).
+                                                                                      
             palm_pos, palm_orn = self.m.link_pose(f"{arm}_gripper_palm_link")
             rock_pos, rock_orn = p.getBasePositionAndOrientation(self.rock)
             state = p.getLinkState(self.m.body, self.m.links[f"{arm}_gripper_palm_link"],
                                    computeForwardKinematics=True)
-            inv_p, inv_q = p.invertTransform(state[0], state[1])   # palm COM frame
+            inv_p, inv_q = p.invertTransform(state[0], state[1])                   
             rel_p, rel_q = p.multiplyTransforms(inv_p, inv_q, rock_pos, rock_orn)
             constraint = p.createConstraint(
                 self.m.body, self.m.links[f"{arm}_gripper_palm_link"], self.rock, -1,
@@ -411,7 +396,7 @@ class SampleCollector:
             print(f"[ARM {arm}] Grasp verified: two-finger contact, lifted {lifted:.2f} m "
                   "(constraint-assisted).")
 
-            # Carry high, then lower over the exposed rear part of the open drawer.
+                                                                                   
             q_now = self.arms.angles(arm)
             carry = [q_now[0], -0.9, 1.5, wrap_angle(1.57 - 0.6)]
             if not self.arms.move(arm, carry):
@@ -420,7 +405,7 @@ class SampleCollector:
             q_high, pitch = self._solution(high)
             if not q_high:
                 return False, "sample bay is unreachable"
-            if not self.arms.move(arm, [q_high[0]] + carry[1:]) or \
+            if not self.arms.move(arm, [q_high[0]] + carry[1:]) or\
                     not self.arms.move(arm, q_high):
                 return False, "could not move over the sample bay"
             if not self._cartesian(high, release, pitch, 4):
@@ -436,7 +421,7 @@ class SampleCollector:
             if self.from_tray:
                 note = " (simulated drill core taken from the drill tray)"
             else:
-                note = "" if self.ground_reachable else \
+                note = "" if self.ground_reachable else\
                     " (from a test ledge; a rock on the ground is out of reach)"
             return True, "sample grasped, carried and released into the sample bay" + note
         finally:
@@ -449,7 +434,7 @@ class SampleCollector:
                     print(f"[ARM {arm}] Could not return to the folded pose.")
                 self._drawer(0.0)
                 if self.ledge is not None:
-                    p.removeBody(self.ledge)  # remove the fixture before driving
+                    p.removeBody(self.ledge)                                     
 
     def _in_drawer(self):
         drawer_pos, drawer_orn = self.m.link_pose("sample_bay_drawer")
@@ -459,9 +444,9 @@ class SampleCollector:
         return abs(local[0]) < 0.28 and abs(local[1]) < 0.18 and -0.02 < local[2] < 0.20
 
 
-# ===========================================================================
-# Drilling
-# ===========================================================================
+                                                                             
+          
+                                                                             
 
 class Drill:
     def __init__(self, sim: Sim):
@@ -550,9 +535,9 @@ class Drill:
         return True, detail
 
 
-# ===========================================================================
-# Navigation
-# ===========================================================================
+                                                                             
+            
+                                                                             
 
 class Navigator:
     def __init__(self, sim: Sim, arms: ArmController):
@@ -577,7 +562,7 @@ class Navigator:
             travelled += ds
             c, s = math.cos(yaw), math.sin(yaw)
             rel = (near - (rx, ry)) @ np.array([[c, -s], [s, c]])
-            lead = (rel[:, 0] > WHEELBASE_M / 2) & (rel[:, 0] < WHEELBASE_M + 0.35) \
+            lead = (rel[:, 0] > WHEELBASE_M / 2) & (rel[:, 0] < WHEELBASE_M + 0.35)\
                 if direction > 0 else (rel[:, 0] < WHEELBASE_M / 2) & (rel[:, 0] > -0.35)
             if np.any(lead & (np.abs(rel[:, 1]) < CORRIDOR_HALF_WIDTH)):
                 return travelled
@@ -606,7 +591,7 @@ class Navigator:
 
     def go_to(self, goal, timeout=90.0):
         sim = self.sim
-        if not self.arms.all_folded() or sim.model.q("drill_extension_joint") > 0.01 \
+        if not self.arms.all_folded() or sim.model.q("drill_extension_joint") > 0.01\
                 or sim.model.q("drill_deploy_joint") > 0.02:
             return False, "arms or drill not stowed; refusing to drive"
         sim.mast_spin()
@@ -667,9 +652,9 @@ class Navigator:
         return False, "waypoint timeout"
 
 
-# ===========================================================================
-# Subsystem tests
-# ===========================================================================
+                                                                             
+                 
+                                                                             
 
 class Tests:
     def __init__(self, sim, arms):
@@ -783,7 +768,7 @@ class Tests:
         for label, sign in (("left", 1), ("right", -1)):
             sim.brake_and_settle()
             self.drive.set_curvature(sign * self.drive.max_curv)
-            sim.run(1.5)                                   # stationary steering
+            sim.run(1.5)                                                        
             left = self.m.q("front_left_steering_joint")
             right = self.m.q("front_right_steering_joint")
             inner, outer = (left, right) if sign > 0 else (right, left)
@@ -816,7 +801,7 @@ class Tests:
         if not arms.fold_all():
             return False, "not all arms could fold"
         others = {a: arms.angles(a) for a in ARM_PREFIXES if a != "fr"}
-        ok = arms.move_shoulder("fr", -0.9) and arms.rotate_base("fr", -0.4) \
+        ok = arms.move_shoulder("fr", -0.9) and arms.rotate_base("fr", -0.4)\
             and arms.move_elbow("fr", 1.6) and arms.move_wrist("fr", -0.5)
         arms.open_gripper("fr")
         opened = self.m.q("fr_gripper_left_joint")
@@ -839,7 +824,7 @@ class Tests:
         sim.run(2 * math.pi / MAST_SPEED)
         turned = self.m.q("sensor_mast_rotation_joint") - start
         changed = math.dist(orn0, orn1) > 0.1
-        return turned >= 2 * math.pi and changed, \
+        return turned >= 2 * math.pi and changed,\
             f"rotated {math.degrees(turned):.0f} deg, sensor orientation updates={changed}"
 
     def lidar_scan(self):
@@ -905,15 +890,15 @@ class Tests:
         true = a1 - a0
         err = float(np.linalg.norm(est - true))
         mean = float(np.mean(sim.gps.errors[first:]))
-        return err < 1.2 and mean < 1.0 and np.linalg.norm(true) > 0.5, \
+        return err < 1.2 and mean < 1.0 and np.linalg.norm(true) > 0.5,\
             (f"{len(fixes)} fixes, GPS displacement {np.linalg.norm(est):.2f} m vs true "
              f"{np.linalg.norm(true):.2f} m, mean fix error {mean:.2f} m, "
              f"lat/lon {sim.gps.last['lat']:.6f}, {sim.gps.last['lon']:.6f}")
 
 
-# ===========================================================================
-# Mission
-# ===========================================================================
+                                                                             
+         
+                                                                             
 
 class Mission:
     def __init__(self, sim: Sim, arms: ArmController):
@@ -976,7 +961,7 @@ class Mission:
         def stow():
             folded = self.arms.all_folded() or self.arms.fold_all()
             retracted = Drill(sim).retract()
-            return folded and retracted and self.arms.all_folded(), \
+            return folded and retracted and self.arms.all_folded(),\
                 f"arms folded={folded}, drill retracted={retracted}"
 
         self.require("settle on ground", settle)
@@ -1013,7 +998,7 @@ class Mission:
         sim.drive.set_curvature(0.0)
         sim.run(0.6)
         turned = math.degrees(wrap_angle(sim.monitor.data["yaw"] - start_yaw))
-        return finished and not state["blocked"], \
+        return finished and not state["blocked"],\
             (f"travelled {state['path']:.2f} m, heading change {turned:+.0f} deg"
              + (", STOPPED for an obstacle" if state["blocked"] else ""))
 
@@ -1021,7 +1006,7 @@ class Mission:
         sim = self.sim
         drill = Drill(sim)
         if not self.record("6 drill out and drill", lambda: drill.operate(self.arms)):
-            return          # no verified drilling means no core sample
+            return                                                     
         self.record("6 RR arm: core sample to sample bay",
                     SampleCollector(sim, self.arms, "rr", from_tray=True).collect)
 
@@ -1033,7 +1018,7 @@ class Mission:
 
     def run(self):
         sim, t = self.sim, self.tests
-        self.initialise()                                         # task 0: landing
+        self.initialise()                                                          
         self.require("wheel direction", t.calibrate_direction)
         turn = sim.drive.max_curv
         for name, speed, curvature, distance in (
@@ -1044,8 +1029,8 @@ class Mission:
             self.require(name, lambda s_=speed, c_=curvature, d_=distance: self.drive_leg(s_, c_, d_))
         self.record("5 grasp an object and place it in the sample bay",
                     SampleCollector(sim, self.arms, "rl").collect)
-        self.drill_and_collect()                                  # task 6
-        self.roam()                                               # task 7
+        self.drill_and_collect()                                          
+        self.roam()                                                       
 
     def roam_targets(self, count):
         """Random points around the landing site (offsets, metres), reproducible per seed."""
@@ -1081,7 +1066,7 @@ class Mission:
         sim.brake_and_settle()
         sim.run(1.0)
         st = sim.gps.stats()
-        ok = st["fixes"] >= 20 and st["true"] > 5.0 and st["mean_err"] < 1.5 \
+        ok = st["fixes"] >= 20 and st["true"] > 5.0 and st["mean_err"] < 1.5\
             and abs(st["track"] - st["true"]) < 0.25 * st["true"] + 2.0
         need = (len(targets) + 1) // 2
         self.results.append(("7 roam anywhere on Mars", reached >= need,
@@ -1105,7 +1090,7 @@ class Mission:
         def first_scan():
             navigator.initial_scan()
             scan = sim.lidar.last
-            return scan is not None and sim.lidar.total_hits > 200, \
+            return scan is not None and sim.lidar.total_hits > 200,\
                 (f"{sim.lidar.total_hits} returns, ground {sim.ground.get('surface')}, "
                  f"{len(sim.obstacle_list)} hazard group(s) in range")
 
@@ -1123,7 +1108,7 @@ class Mission:
         q = sim.suspension.positions()
         free = all(abs(v) < 0.085 for v in q.values())
         grounded = sum(sim.monitor.data["contacts"].values())
-        return free and grounded >= 3, \
+        return free and grounded >= 3,\
             (f"travel cm {[round(v * 100, 1) for v in q.values()]} (limit +/-10), "
              f"{grounded}/4 wheels in contact")
 
@@ -1152,15 +1137,15 @@ class Mission:
             drill = Drill(sim).retract()
             if sim.monitor.unsafe_reason is None:
                 drill = Drill(sim).deploy(0.0) and drill
-            # Do not move arms on a rover that was found unstable.
-            folded = self.arms.all_folded() if sim.monitor.unsafe_reason \
+                                                                  
+            folded = self.arms.all_folded() if sim.monitor.unsafe_reason\
                 else self.arms.fold_all()
             sim.model.position_control("sample_bay_slide_joint", 0.0, 80.0, 0.12)
             sim.mast_hold()
             sim.auto_lidar = False
             sim.run(2.0)
             d = sim.monitor.data
-            return drill and folded, \
+            return drill and folded,\
                 f"final position x={d['pos'][0]:.2f} y={d['pos'][1]:.2f}; {sim.monitor.report()}"
 
         self.record("shutdown", stow)
@@ -1189,9 +1174,9 @@ class Mission:
         return bool(success)
 
 
-# ===========================================================================
-# Entry point
-# ===========================================================================
+                                                                             
+             
+                                                                             
 
 def run_tests(mission: Mission, name: str):
     t = mission.tests
