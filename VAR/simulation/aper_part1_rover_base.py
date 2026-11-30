@@ -266,7 +266,7 @@ def build_extended_urdf(source: Path) -> Path:
 
 
 class RoverModel:
-    """Joint and link indices looked up by name, with missing names reported."""
+
 
     def __init__(self, body, cid=0):
         self.body, self.cid = body, cid
@@ -351,7 +351,7 @@ class RoverModel:
                                                                              
 
 class DriveSystem:
-    """Four independent wheels with ramped speed and Ackermann steering."""
+    
 
     def __init__(self, model: RoverModel):
         self.m = model
@@ -429,12 +429,7 @@ class DriveSystem:
 
 
 class Suspension:
-    """Passive spring-damper applied as a joint force on each prismatic joint.
-
-    q > 0 means the wheel has moved up towards the chassis (compression). A
-    preload equal to the static corner load keeps the ride height near q = 0
-    without ever locking the joint.
-    """
+    
 
     def __init__(self, model: RoverModel, gravity):
         self.m = model
