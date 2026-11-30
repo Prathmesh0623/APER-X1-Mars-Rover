@@ -22,7 +22,7 @@ from mars_exploration_1 import (
                                                                                                        
 
 def decide_result(cfg, safety_stop, fatal, return_verified, arm_stored, drill_stored):
-    """Mission status. Success is never reported when a required operation failed."""
+   
     if safety_stop:
         return MissionResult.STOPPED_FOR_SAFETY
     if fatal and arm_stored + drill_stored == 0:
@@ -42,7 +42,7 @@ REQUIRED_REPORT_KEYS = (
 
 
 def build_report(data: dict):
-    """data is gathered by ScienceMission.collect_report_data(); the layout follows the specification."""
+    
     cfg = data["cfg"]
     result = decide_result(cfg, data["safety_stop"], data["fatal"], data["return_verified"],
                            data["arm_stored"], data["drill_stored"])
@@ -177,7 +177,7 @@ class ScienceMission:
         self.sim.status = new.value.lower()
 
     def request_return(self):
-        """Operator return command (the 'return command is issued' trigger)."""
+        
         self.return_requested = True
 
     def run(self):
@@ -254,7 +254,7 @@ class ScienceMission:
         return None
 
     def navigate_to(self, goal, label, exact=False):
-        """One navigation leg with the existing planner (A*), tracker, avoidance and replanning."""
+       
         auto, sim = self.auto, self.sim
         ok, why = self.prepare_to_drive()
         if not ok:
@@ -274,7 +274,7 @@ class ScienceMission:
         return ok, detail
 
     def route_to(self, goal):
-        """Planner query only. ('OK'|'PARTIAL'|'NONE', length, message)"""
+        
         planner, auto = self.auto.planner, self.auto
         result = planner.plan(auto.pose(), goal)
         if result is None:
@@ -399,7 +399,7 @@ class ScienceMission:
         return True
 
     def _create_sample_fixture(self, x, y, psi):
-        """Ledge + stone: the same fixture Phase 2's SampleCollector builds, placed where the rover can dock."""
+        
         size, ledge_h = aper.SampleCollector.SIZE, aper.SAMPLE_LEDGE_HEIGHT
         gz = float(self.sim.height_at(x, y))
         orn = p.getQuaternionFromEuler((0, 0, psi))
@@ -551,7 +551,7 @@ class ScienceMission:
         self.stop_and_settle()
 
     def dock_to_sample(self, collector, ledge):
-        """Reverse onto the sample until the existing IK says the rear arm can reach it."""
+        
         cfg, sim, auto = self.cfg, self.sim, self.auto
         drive, plan = auto.drive, self.dock
         psi, c = plan["psi"], plan["center"]
@@ -845,7 +845,7 @@ class Checks:
 
 
 def logic_tests():
-    """Tests 1(db), 2, 5, 7 on synthetic data: no physics, no claims about the simulator."""
+    
     cfg = ScienceConfig(sample_output_dir=OUTPUT_DIR / "_selftest", report_output_dir=OUTPUT_DIR / "_selftest")
     c = Checks("logic")
     print("\nTEST 1 - target database")
@@ -957,7 +957,7 @@ def logic_tests():
 
 
 def physical_checks(mission: ScienceMission, preset):
-    """Judge a physical test from measured results, never from 'the function ran'."""
+    
     sim, c, rep = mission.sim, Checks(preset), mission.report
     print(f"\nTEST RESULTS ({preset})")
     if preset == "detection":
