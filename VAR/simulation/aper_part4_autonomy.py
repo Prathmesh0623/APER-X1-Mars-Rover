@@ -76,11 +76,7 @@ MISSION_STATES = (
                                                        
 
 class Localizer:
-    """Wheel odometry from the rear wheel joints, corrected by the simulated GPS.
-
-    Heading comes from the rover orientation (an ideal IMU). Simulator ground
-    truth is used only to report the error, never as a measurement.
-    """
+    
 
     REAR_AXLE_X = -WHEELBASE_M / 2
 
@@ -116,7 +112,7 @@ class Localizer:
         self.yaw, self._wheels, self._time = yaw, (left_angle, right_angle), now
 
     def fuse_gps(self, fix, origin_xy, gain=GPS_FUSION_GAIN):
-        """Blend in a new fix of the antenna (GPSReceiver 'e', 'n' offsets)."""
+        
         if fix is None or fix["t"] == self._fix_time:
             return False
         self._fix_time = fix["t"]
@@ -134,7 +130,7 @@ class Localizer:
 
 
 def model_wheel_radius(model):
-    """Wheel radius from the loaded model's collision cylinder."""
+    
     shapes = p.getCollisionShapeData(model.body, model.links["rear_left_wheel"])
     if shapes and shapes[0][2] == p.GEOM_CYLINDER:
         radius = float(shapes[0][3][1])                                            
@@ -171,7 +167,7 @@ class OccupancyGrid:
         return 0 <= ix < self.nx and 0 <= iy < self.ny
 
     def _span(self, key, source_cell):
-        """Grid slices covering one square cell of the perception grid."""
+        
         out = []
         for k, o, n in ((key[0], self.origin[0], self.nx), (key[1], self.origin[1], self.ny)):
             lo = int(math.floor((k * source_cell - o) / self.res + 1e-6))
@@ -186,7 +182,7 @@ class OccupancyGrid:
         self.cells[self._span(key, source_cell)] = self.FREE
 
     def add_free_rays(self, origin_xy, hits_xy, max_range=MAP_MAX_RANGE):
-        """Mark cells between the sensor and each return. Never erases obstacles."""
+        
         if not len(hits_xy):
             return
         origin = np.array(origin_xy[:2], float)
@@ -206,7 +202,7 @@ class OccupancyGrid:
         self.cells[ij[unknown, 1], ij[unknown, 0]] = self.FREE
 
     def clear_disc(self, x, y, radius):
-        """The ground the rover is standing on is traversable."""
+        
         cx, cy = self.to_cell(x, y)
         r = int(radius / self.res) + 1
         for ix in range(cx - r, cx + r + 1):
@@ -224,7 +220,7 @@ class OccupancyGrid:
                            max(0, cx - r):max(0, cx + r + 1)] = True
 
     def inflated(self, margin):
-        """Boolean grid of cells closer than margin to an obstacle or the map edge."""
+        
         solid = (self.cells == self.OCCUPIED) | self.terrain_block
         out = solid.copy()
         r = int(math.ceil(margin / self.res))
@@ -262,11 +258,7 @@ def rover_to_world(rover_xy, yaw, local_xy):
 
 
 class TerrainMapper:
-    """Feeds the occupancy grid from the existing LiDAR and obstacle detection.
-
-    No rays are cast here: it consumes the scans Sim.step() already takes and
-    the hazard cells Perception already classifies.
-    """
+    
 
     def __init__(self, sim, grid):
         self.sim, self.grid = sim, grid
@@ -300,7 +292,7 @@ class TerrainMapper:
         self.grid.clear_disc(pos[0], pos[1], 0.75)
 
     def obstacle_count(self):
-        """Connected groups of remembered hazard cells."""
+        
         todo, groups = set(self.known), 0
         while todo:
             groups += 1
@@ -317,7 +309,7 @@ class TerrainMapper:
 
 
 class MapView:
-    """2D map window (OpenCV). Without OpenCV only an image file is saved."""
+    
 
     NAME = "APER-X1 | AUTONOMOUS MAP"
 
@@ -388,7 +380,7 @@ class MapView:
                                                        
 
 def line_is_free(blocked, a, b):
-    """True if the straight segment between two cells crosses no blocked cell."""
+   
     steps = int(max(abs(b[0] - a[0]), abs(b[1] - a[1])) * 3) + 1
     for i in range(steps + 1):
         f = i / steps
@@ -400,7 +392,7 @@ def line_is_free(blocked, a, b):
 
 
 def astar(blocked, start, goal, unknown=None, unknown_cost=PLAN_UNKNOWN_COST):
-    """8-connected A* with the octile heuristic. Cells are (ix, iy)."""
+    
     ny, nx = blocked.shape
     for cx, cy in (start, goal):
         if not (0 <= cx < nx and 0 <= cy < ny) or blocked[cy, cx]:
@@ -443,7 +435,7 @@ def astar(blocked, start, goal, unknown=None, unknown_cost=PLAN_UNKNOWN_COST):
 
 
 def smooth_path(cells, blocked, max_span):
-    """Drop unnecessary cells; a shortcut is taken only if it stays free."""
+    
     if len(cells) < 3:
         return list(cells)
     out, i = [cells[0]], 0
@@ -464,7 +456,7 @@ class PathPlanner:
         self.partial = False
 
     def blocked_for(self, margin, start_xy):
-        """Inflated grid; a rover already inside the margin may still drive out."""
+        
         grid = self.grid
         blocked = grid.inflated(margin)
         sx, sy = grid.to_cell(*start_xy)
@@ -488,7 +480,7 @@ class PathPlanner:
         return waypoints, cells, margin
 
     def _closest_reachable(self, blocked, start, goal):
-        """Reachable cell nearest to the goal (flood fill from the start)."""
+        
         if blocked[start[1], start[0]]:
             return None
         seen, todo, best = {start}, [start], start
@@ -503,11 +495,7 @@ class PathPlanner:
         return best
 
     def plan(self, start_xy, goal_xy):
-        """Return (waypoints in world metres, path cells, margin) or None.
-
-        If no complete route is known yet, a partial route to the reachable
-        point closest to the destination is returned and self.partial is set.
-        """
+        
         grid = self.grid
         self.partial = False
         start, goal = grid.to_cell(*start_xy), grid.to_cell(*goal_xy)
@@ -550,7 +538,7 @@ class PathPlanner:
                                                        
 
 class WaypointTracker:
-    """Holds the waypoint list and gives the steering target on the route."""
+    
 
     def __init__(self, waypoints, tolerance=NAV_ARRIVAL_TOL):
         self.points = [np.array(w[:2], float) for w in waypoints]
@@ -607,10 +595,7 @@ class WaypointTracker:
                                                        
 
 def choose_curvature(desired, max_curv, free_distance, arc_penalty, need):
-    """Safest steering arc closest to the desired one, or None if all are blocked.
-
-    free_distance is the existing Navigator.clear_distance().
-    """
+    
     options = np.linspace(-max_curv, max_curv, 11).tolist() + [desired]
     scored = []
     for k in options:
@@ -624,7 +609,7 @@ def choose_curvature(desired, max_curv, free_distance, arc_penalty, need):
 
 
 def arc_map_penalty(grid, blocked, pos, yaw, curvature):
-    """Extra cost for an arc that enters obstacle margins remembered in the map."""
+    
     x, y, heading, penalty = pos[0], pos[1], yaw, 0.0
     for i in range(1, 11):
         heading += curvature * 0.25
@@ -637,11 +622,7 @@ def arc_map_penalty(grid, blocked, pos, yaw, curvature):
 
 
 def footprint_distance(obstacles, rear_xy, yaw, curvature, direction=1):
-    """Distance along an arc before the whole rover body reaches an obstacle cell.
-
-    Complements the existing clear_distance(), which looks only just beyond the
-    leading wheels, by also covering the sides. obstacles is an (N, 2) array.
-    """
+    
     if not len(obstacles):
         return LOOKAHEAD
     x, y = rear_xy
@@ -669,7 +650,7 @@ def footprint_distance(obstacles, rear_xy, yaw, curvature, direction=1):
                                                        
 
 class ReplanMonitor:
-    """Event-based trigger: replan only when the remaining route becomes blocked."""
+   
 
     def __init__(self, grid):
         self.grid = grid
@@ -710,11 +691,7 @@ class ReplanMonitor:
 
 def select_speed(ground, roll_deg, pitch_deg, hazard_distance, free_distance,
                  goal_distance, heading_error):
-    """Return (wheel speed in rad/s, reason) from measured conditions.
-
-    ground is Perception.ground_report(): flat, sloped, uneven, steep or unknown.
-    Acceleration and braking limits are applied by the existing DriveSystem.
-    """
+    
     tilt = max(abs(roll_deg), abs(pitch_deg))
     surface = ground.get("surface", "unknown")
     if free_distance < NAV_STOP_CLEARANCE:
@@ -740,11 +717,7 @@ def select_speed(ground, roll_deg, pitch_deg, hazard_distance, free_distance,
                                                        
 
 class AutonomousMission:
-    """Coordinates mapping, localization, planning and driving.
-
-    It is the only controller sending drive and steering commands while active,
-    and it sends them through the existing DriveSystem.
-    """
+    
 
     def __init__(self, sim, arms, target=None, drop_obstacle=False, block_route=False,
                  obstacle_at=None):
@@ -801,7 +774,7 @@ class AutonomousMission:
                 self.sim.model.q("rear_right_wheel_joint"))
 
     def tick(self, steps=NAV_CONTROL_STEPS):
-        """Advance the simulation, then update localization and the map."""
+        
         for _ in range(steps):
             self.sim.step()
         sim, loc = self.sim, self.localizer
@@ -825,7 +798,7 @@ class AutonomousMission:
             self.monitor_line()
 
     def hold(self, seconds):
-        """Stand still while the rotating mast refreshes the map."""
+        
         self.sim.brake_and_settle()
         for _ in range(max(1, int(seconds / (NAV_CONTROL_STEPS * TIME_STEP)))):
             self.tick()
@@ -952,7 +925,7 @@ class AutonomousMission:
         return True
 
     def free_distance(self, curvature, direction=1):
-        """Smaller of the existing corridor check and the whole-body check."""
+        
         d = self.sim.monitor.data
         x, y, yaw = d["pos"][0], d["pos"][1], d["yaw"]
         rear = (x - WHEELBASE_M / 2 * math.cos(yaw), y - WHEELBASE_M / 2 * math.sin(yaw))
@@ -979,7 +952,7 @@ class AutonomousMission:
                             for a, b in zip(pts, pts[1:])]
 
     def plan_with_retries(self):
-        """First plan: if it fails, scan again and back away before giving up."""
+        
         for attempt in range(PLAN_RETRIES):
             if self.make_plan():
                 return True
@@ -995,7 +968,7 @@ class AutonomousMission:
         return False
 
     def _maybe_drop_block(self):
-        """Test aid: a real static obstacle, to be found by the LiDAR."""
+        
         if not self.drop_obstacle or self.block_body is not None or self._block_refused\
                 or self.travelled < 1.0:
             return
@@ -1051,7 +1024,7 @@ class AutonomousMission:
 
 
     def _recover(self, why):
-        """Stop, look again, back away if the existing check allows it, replan."""
+        
         self.recoveries += 1
         self.set_state("MISSION_OBSTACLE_AVOIDANCE", why)
         self.hold(2 * math.pi / MAST_SPEED)
@@ -1231,7 +1204,7 @@ class AutonomousMission:
             print(f"  Map not saved: {exc}")
 
     def execute(self, mission):
-        """Run the whole autonomous mission and record results in the summary."""
+        
         print("\n" + "=" * 72)
         print(" APER-X1 | AUTONOMOUS EXPLORATION")
         print("=" * 72)
@@ -1254,7 +1227,7 @@ class AutonomousMission:
         return ok
 
     def scorecard(self, mission, mapped, ok, detail):
-        """One line per capability: PASS, FAIL or NOT TESTED, with the evidence."""
+        
         drove = self.travelled >= 2.0
         counts = self.grid.counts()
         error = self.localizer.error[2]
@@ -1308,7 +1281,7 @@ class AutonomousMission:
 
 
 def autonomy_selftest():
-    """Checks of the new logic on synthetic data (not a physics test)."""
+    
     results = []
 
     def check(name, condition):
