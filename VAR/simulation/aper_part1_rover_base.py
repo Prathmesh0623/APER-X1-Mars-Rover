@@ -1,20 +1,4 @@
-"""
-APER-X1 Mars rover | Part 1 of 4 : rover body, drive and safety
-===============================================================
-This file holds everything the other parts build on.
 
-Functionality in this file
-    1. Configuration and small helpers (constants, clamp, wrap_angle, MissionAbort)
-    2. URDF extension (telescopic drill and GPS antenna are added to a temp copy)
-    3. Rover model and joint control (RoverModel)
-    4. Wheel drive system (DriveSystem - speed ramps, forward / backward)
-    5. Ackermann steering (DriveSystem - wheel angles and wheel speed factors)
-    6. Suspension (Suspension - simulated spring / damper on the prismatic joints)
-    7. Stability monitoring and safety limits (StabilityMonitor)
-
-The Mars terrain itself is NOT here, it lives in simulation/mars_environment.py.
-assets/rover/aper_rover.urdf is never modified.
-"""
 
 from __future__ import annotations
 import math
@@ -34,119 +18,119 @@ if str(PROJECT_ROOT) not in sys.path:
 ROVER_URDF = PROJECT_ROOT / "assets" / "rover" / "aper_rover.urdf"
 
 
-# ===========================================================================
-# Configuration
-# ===========================================================================
+                                                                             
+               
+                                                                             
 
 TIME_STEP = 1.0 / 240.0
-DRIVE_DECIM = 4               # drive controller runs every 2nd step (motors persist)
-MONITOR_DECIM = 8             # attitude / contact monitor every 4th step
+DRIVE_DECIM = 4                                                                      
+MONITOR_DECIM = 8                                                        
 
-# Drive
-WHEEL_SPEED = 9.0              # rad/s, upper limit (about 1.3 m/s)
-CRUISE_SPEED = 7.0             # rad/s used by navigation
+       
+WHEEL_SPEED = 9.0                                                  
+CRUISE_SPEED = 7.0                                       
 SLOW_SPEED = 4.0
-WHEEL_FORCE = 45.0             # N*m per wheel
-ACCEL_LIMIT = 8.0              # rad/s^2
-BRAKE_LIMIT = 10.0              # rad/s^2
+WHEEL_FORCE = 45.0                            
+ACCEL_LIMIT = 8.0                       
+BRAKE_LIMIT = 10.0                       
 WHEEL_RADIUS = 0.22
 
-# Steering (checked against the URDF: joint limit is +/-0.55 rad = 31.5 deg)
-WHEELBASE_M = 1.24             # URDF: wheel x = +/-0.62
-TRACK_WIDTH_M = 1.80           # URDF: wheel centres at y = +/-0.90
-KINGPIN_TRACK_M = 1.56         # URDF: steering pivots at y = +/-0.78
-SCRUB_RADIUS_M = 0.12          # wheel centre outboard of its steering pivot
-MAX_STEERING_DEG = 22.0        # limit for the inner wheel
-STEER_RATE = math.radians(30)  # rad/s
+                                                                            
+WHEELBASE_M = 1.24                                      
+TRACK_WIDTH_M = 1.80                                               
+KINGPIN_TRACK_M = 1.56                                               
+SCRUB_RADIUS_M = 0.12                                                       
+MAX_STEERING_DEG = 22.0                                   
+STEER_RATE = math.radians(30)         
 STEERING_FORCE = 60.0
 
-# Suspension: the URDF has prismatic joints but no spring, so one is simulated.
+                                                                               
 SUSPENSION_FREQ_HZ = 1.5
 SUSPENSION_DAMPING_RATIO = 0.6
-SUSPENSION_MAX_FORCE = 350.0   # URDF effort limit
+SUSPENSION_MAX_FORCE = 350.0                      
 
-# Arms (positive pitch angle points a link DOWN)
+                                                
 ARM_PREFIXES = ("fl", "fr", "rl", "rr")
 ARM_PARTS = ("arm_base_rotation", "arm_shoulder", "arm_elbow", "arm_wrist")
-ARM_FOLDED = (0.0, -1.35, 2.70, -1.35)   # about 6 cm clearance, 0.46 m reach
-ARM_SPEED = 2.5                # rad/s
+ARM_FOLDED = (0.0, -1.35, 2.70, -1.35)                                       
+ARM_SPEED = 2.5                       
 ARM_FORCE = (40.0, 80.0, 60.0, 25.0)
 UPPER_ARM, FOREARM = 0.45, 0.45
-TOOL_LENGTH = 0.12 + 0.10      # wrist joint -> point between the fingers
+TOOL_LENGTH = 0.12 + 0.10                                                
 SHOULDER_HEIGHT = 0.18
-GRIPPER_OPEN = 0.04            # finger gap 0.14 m
-GRIPPER_CLOSED = 0.0           # finger gap 0.06 m
+GRIPPER_OPEN = 0.04                               
+GRIPPER_CLOSED = 0.0                              
 GRIPPER_FORCE = 15.0
-# With this URDF the lowest collision-free grasp is about 0.15 m above flat
-# ground: reaching lower drives the upper arm into the chassis top edge.
-SAMPLE_LEDGE_HEIGHT = 0.16     # test fixture that holds the sample within reach
+                                                                           
+                                                                        
+SAMPLE_LEDGE_HEIGHT = 0.16                                                      
 
-# Mast and LiDAR
-MAST_SPEED = 1.8               # rad/s
+                
+MAST_SPEED = 1.8                      
 MAST_FORCE = 12.0
 LIDAR_RANGE = 12.0
 LIDAR_MIN_RANGE = 0.12
 LIDAR_AZIMUTHS = np.radians(np.arange(-45, 46, 3))
 LIDAR_ELEVATIONS = np.radians([-45, -36, -29, -23, -18, -14, -11, -8, -5.5, -3, 0, 5])
-LIDAR_PERIOD_STEPS = 48        # 10 Hz
+LIDAR_PERIOD_STEPS = 48               
 PERCEPTION_PERIOD_STEPS = 192
 
 
-# Perception
-CELL = 0.30                    # grid cell size, m
-SMALL_OBSTACLE_H = 0.12        # below: drive over (drawer clearance is 0.14 m)
+            
+CELL = 0.30                                       
+SMALL_OBSTACLE_H = 0.12                                                        
 LARGE_OBSTACLE_H = 0.30
 DEPRESSION_DEPTH = 0.18
 MAX_SLOPE_DEG = 22.0
 CELL_MEMORY_S = 40.0
 
-# Navigation (waypoints are x, y offsets from the spawn point, metres)
+                                                                      
 WAYPOINTS = [(4.5, 0.0), (8.0, 2.5)]
 FINAL_WAYPOINT = (11.0, 5.0)
 WAYPOINT_TOLERANCE = 0.9
-CORRIDOR_HALF_WIDTH = 1.12     # wheel outer edge 0.97 m plus margin
+CORRIDOR_HALF_WIDTH = 1.12                                          
 LOOKAHEAD = 3.2
 REQUIRED_CLEAR = 2.0
 
-# Stability
+           
 WARN_TILT_DEG = 18.0
 STOP_TILT_DEG = 28.0
-STOP_ANG_VEL = 1.8             # rad/s
-STOP_VERT_VEL = 0.8            # m/s
+STOP_ANG_VEL = 1.8                    
+STOP_VERT_VEL = 0.8                 
 
-# Drill: stowed under the chassis, slides out of the right side between the wheels
+                                                                                  
 DRILL_MOUNT = (0.0, -0.30, -0.29)
-DRILL_DEPLOY = 0.75            # outward travel, m
-TRAY_OFFSET_X = -0.20          # core tray position relative to the drill axis
+DRILL_DEPLOY = 0.75                               
+TRAY_OFFSET_X = -0.20                                                         
 CORE_HALF = (0.035, 0.035, 0.045)
 
-# Landing and cameras
-LANDING_HEIGHT = 0.7           # wheel clearance at start, m
-LANDING_SPEED = 0.6            # m/s
-SPAWN_CLEAR_RADIUS = 7.0       # rock-free area for the driving demonstration
+                     
+LANDING_HEIGHT = 0.7                                        
+LANDING_SPEED = 0.6                 
+SPAWN_CLEAR_RADIUS = 7.0                                                     
 CAMERA_SIZE = (240, 180)
 DRILL_STROKE = 0.28
-DRILL_FEED = 0.10              # m/s
-DRILL_TIME = 2.0               # s of sustained drilling
-DRILL_FORCE = 25.0             # N, far below the rover weight on Mars
-DRILL_SPIN = 20.0              # rad/s
-DRILL_TIP_OFFSET = 0.18        # retracted tip depth below the mount point
+DRILL_FEED = 0.10                   
+DRILL_TIME = 2.0                                        
+DRILL_FORCE = 25.0                                                    
+DRILL_SPIN = 20.0                     
+DRILL_TIP_OFFSET = 0.18                                                   
 
-# GPS (simulated: Mars has no GPS constellation)
-GPS_MOUNT = (-0.10, 0.0, 0.26)          # chassis top, behind the sensor mast
-GPS_REF_LAT, GPS_REF_LON = 18.4447, 77.4508   # landing site (Jezero crater), deg
+                                                
+GPS_MOUNT = (-0.10, 0.0, 0.26)                                               
+GPS_REF_LAT, GPS_REF_LON = 18.4447, 77.4508                                      
 MARS_RADIUS_M = 3_389_500.0
-GPS_PERIOD_STEPS = 120                  # 2 Hz
-GPS_SIGMA_H, GPS_SIGMA_V = 0.25, 0.40   # fix noise, m
-GPS_MIN_STEP = 1.0                      # track-length resolution, m
-GPS_SMOOTH = 6                          # fixes averaged for the drawn / measured track
+GPS_PERIOD_STEPS = 120                        
+GPS_SIGMA_H, GPS_SIGMA_V = 0.25, 0.40                 
+GPS_MIN_STEP = 1.0                                                  
+GPS_SMOOTH = 6                                                                         
 
-# Roaming task
+              
 ROAM_POINTS = 3
 ROAM_RADIUS = (6.0, 10.0)
 ROAM_TIMEOUT = 70.0
 
-# Display refresh (wall-clock seconds, so rendering never slows the physics)
+                                                                            
 DASH_PERIOD_S, CAMERA_PERIOD_S, GPS_PANEL_PERIOD_S = 0.5, 2.0, 0.6
 
 WHEELS = ("front_left", "front_right", "rear_left", "rear_right")
@@ -164,9 +148,9 @@ def wrap_angle(a):
     return (a + math.pi) % (2 * math.pi) - math.pi
 
 
-# ===========================================================================
-# Drill extension and URDF discovery
-# ===========================================================================
+                                                                             
+                                    
+                                                                             
 
 def _add_link(root, name, mass, radius, length, z, rgba, collide):
     link = ET.SubElement(root, "link", name=name)
@@ -241,8 +225,8 @@ def build_extended_urdf(source: Path) -> Path:
     _add_joint(root, "drill_deploy_joint", "prismatic", "base_link", "drill_boom",
                DRILL_MOUNT, "0 -1 0",
                {"lower": "0", "upper": str(DRILL_DEPLOY), "effort": "80", "velocity": "0.4"})
-    # Visible telescopic boom (runs inward from the drill) and cross-bar to the tray,
-    # plus a guide rail under the chassis, so the drill never looks detached.
+                                                                                     
+                                                                             
     boom = root.find("link[@name='drill_boom']")
     boom_len = 0.55
     _add_box_visual(boom, "drill_boom_mat", (0.07, boom_len, 0.035),
@@ -362,19 +346,19 @@ class RoverModel:
                                 physicsClientId=self.cid)
 
 
-# ===========================================================================
-# Wheels, steering, suspension
-# ===========================================================================
+                                                                             
+                              
+                                                                             
 
 class DriveSystem:
     """Four independent wheels with ramped speed and Ackermann steering."""
 
     def __init__(self, model: RoverModel):
         self.m = model
-        self.forward_sign = 1.0     # verified by calibrate()
-        self.target = 0.0           # rad/s, + = forward
+        self.forward_sign = 1.0                              
+        self.target = 0.0                               
         self.speed = 0.0
-        self.curv_target = 0.0      # 1/m, + = left
+        self.curv_target = 0.0                     
         self.curv = 0.0
         self.max_curv = self.curvature_for_inner(math.radians(MAX_STEERING_DEG))
         self._wheel_ids = [model.j(f"{w}_wheel_joint") for w in WHEELS]
@@ -419,17 +403,17 @@ class DriveSystem:
         return factors
 
     def update(self, dt):
-        # A direction change always passes through zero at the braking rate.
+                                                                            
         goal = self.target
         if self.speed * goal < 0:
             goal = 0.0
         rate = ACCEL_LIMIT if abs(goal) > abs(self.speed) else BRAKE_LIMIT
         self.speed += clamp(goal - self.speed, -rate * dt, rate * dt)
 
-        step = STEER_RATE * dt / WHEELBASE_M   # curvature change per update
+        step = STEER_RATE * dt / WHEELBASE_M                                
         self.curv += clamp(self.curv_target - self.curv, -step, step)
 
-        # Motor commands persist in PyBullet, so only send them when they change.
+                                                                                 
         angles = self.wheel_angles(self.curv)
         if self._steer_cmd is None or max(abs(x - y) for x, y in zip(angles, self._steer_cmd)) > 1e-4:
             for name, angle in zip(("front_left", "front_right"), angles):
@@ -463,7 +447,7 @@ class Suspension:
                 continue
             m_link = p.getDynamicsInfo(model.body, index)[0]
             if index < 0:
-                com = base_pos      # base COM; its small z offset is irrelevant here
+                com = base_pos                                                       
             else:
                 com = p.getLinkState(model.body, index, computeForwardKinematics=True)[0]
             local, _ = p.multiplyTransforms(inv_pos, inv_orn, com, (0, 0, 0, 1))
@@ -482,13 +466,13 @@ class Suspension:
             k = corner * omega ** 2
             c = 2 * SUSPENSION_DAMPING_RATIO * math.sqrt(k * corner)
             self.params[wheel] = (k, c, corner * abs(gravity))
-            # Release PyBullet's default joint motor so the spring can act.
+                                                                           
             model.velocity_control(f"{wheel}_suspension_joint", 0.0, 0.0)
         self.sprung_mass = mass
         self._ids = [model.j(f"{w}_suspension_joint") for w in WHEELS]
 
     def update(self):
-        # Joint torques are cleared after every step, so this must run every step.
+                                                                                  
         states = p.getJointStates(self.m.body, self._ids)
         forces = [clamp(-pre - k * st[0] - c * st[1], -SUSPENSION_MAX_FORCE, SUSPENSION_MAX_FORCE)
                   for (k, c, pre), st in zip(self.params.values(), states)]
@@ -498,9 +482,9 @@ class Suspension:
         return {w: self.m.q(f"{w}_suspension_joint") for w in WHEELS}
 
 
-# ===========================================================================
-# Stability monitoring
-# ===========================================================================
+                                                                             
+                      
+                                                                             
 
 class StabilityMonitor:
     def __init__(self, model, height_at):
@@ -536,7 +520,7 @@ class StabilityMonitor:
             reason = f"angular velocity {d['ang']:.2f} rad/s"
         elif abs(d["vz"]) > STOP_VERT_VEL:
             reason = f"vertical velocity {d['vz']:.2f} m/s"
-        # Require 0.1 s of persistence to ignore single-step contact spikes.
+                                                                            
         self._bad_steps = self._bad_steps + 1 if reason else 0
         if self._bad_steps >= self._need and self.unsafe_reason is None:
             self.unsafe_reason = reason
@@ -545,7 +529,7 @@ class StabilityMonitor:
 
     def calm(self):
         d = self.data
-        return bool(d) and d["speed"] < 0.04 and d["ang"] < 0.08 and abs(d["vz"]) < 0.03 \
+        return bool(d) and d["speed"] < 0.04 and d["ang"] < 0.08 and abs(d["vz"]) < 0.03\
             and max(abs(d["roll"]), abs(d["pitch"])) < WARN_TILT_DEG
 
     def report(self):
