@@ -1,19 +1,4 @@
-"""
-APER-X1 Phase 3 | MAIN 2 - run the Mars science exploration
-==========================================================
-    python main2_mars_exploration.py                   # full science mission
-    python main2_mars_exploration.py --test logic      # logic tests, no simulation
-    python main2_mars_exploration.py --test detection  # also: collection, drilling, return, mission
 
-Order of execution
-    mars_exploration_1   configuration, data model, target detection, drill sites, selection
-    mars_exploration_2   science mission state machine, report, tests
-    (the rover parts aper_part1 ... aper_part4 are loaded by mars_exploration_1)
-
-Options
-    --headless  --flat  --realtime  --seed N  --max-targets N
-    --place-sample-site auto|always|never   --no-hold
-"""
 
 from __future__ import annotations
 
@@ -39,9 +24,9 @@ PRESETS = {
 }
 
 
-# =====================================================================================================
-# ENTRY POINT
-# =====================================================================================================
+                                                                                                       
+             
+                                                                                                       
 
 def parse_args():
     ap = argparse.ArgumentParser(description="APER-X1 Phase 3 autonomous science mission")
