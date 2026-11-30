@@ -82,7 +82,7 @@ class Lidar:
 
 
 class Perception:
-    """Elevation grid built only from LiDAR hits."""
+    
 
     def __init__(self):
         self.cells = {}                                               
@@ -150,7 +150,7 @@ class Perception:
             if self.hazards else np.empty((0, 2))
 
     def ground_report(self, x, y, yaw):
-        """Terrain state 1.5 m ahead of the rover, from measured cells."""
+        
         gx, gy = x + 1.8 * math.cos(yaw), y + 1.8 * math.sin(yaw)
         key = (math.floor(gx / CELL), math.floor(gy / CELL))
         coef = self._fit_plane(key, radius=4, include_self=True)
@@ -177,7 +177,7 @@ class Perception:
                     roughness=rough, surface=surface, traversable=slope <= MAX_SLOPE_DEG)
 
     def obstacles(self, x, y, yaw, max_range=7.0):
-        """Group adjacent hazard cells and describe them relative to the rover."""
+        
         todo, groups = set(self.hazards), []
         while todo:
             stack, group = [todo.pop()], []
@@ -212,11 +212,7 @@ class Perception:
                                                                              
 
 class GPSReceiver:
-    """Simulated GPS: position of the antenna with noise, as lat/lon on Mars.
-
-    World +x is treated as east and +y as north; the landing point is the
-    reference site (GPS_REF_LAT, GPS_REF_LON).
-    """
+    
 
     def __init__(self, model, height_at, origin_xy, seed, gui):
         self.m, self.height_at, self.gui = model, height_at, gui
@@ -263,7 +259,7 @@ class GPSReceiver:
         return fix
 
     def _draw(self, e, n):
-        """Trail is shown only in the GPS TRACKER window, not in the 3D view."""
+        
         return
         if not self.gui or self._lines > 4000:
             return
@@ -299,8 +295,7 @@ class GPSReceiver:
 
 
 class GPSPanel:
-    """North-up map window of the GPS track."""
-
+    
     NAME = "APER-X1 | GPS TRACKER"
     W, H, MAP, TOP = 560, 660, 500, 30
 
@@ -479,7 +474,7 @@ class Dashboard:
 
 
 class CameraPanel:
-    """Shows what the active arm's stereo pair and the mast camera capture."""
+    
 
     NAME = "APER-X1 | CAMERAS"
 
@@ -658,7 +653,7 @@ class Sim:
         self.model.velocity_control("sensor_mast_rotation_joint", MAST_SPEED, MAST_FORCE)
 
     def mast_hold(self):
-        """Hold the mast facing forward (nearest full turn, so no unwinding)."""
+
         q = self.model.q("sensor_mast_rotation_joint")
         target = round(q / (2 * math.pi)) * 2 * math.pi
         self.model.position_control("sensor_mast_rotation_joint", target, MAST_FORCE, 1.5)
@@ -728,7 +723,7 @@ class Sim:
             self.focus_camera()
 
     def focus_camera(self):
-        """Move the camera target to the rover, keeping the user's own angle and zoom."""
+       
         cam = p.getDebugVisualizerCamera()
         p.resetDebugVisualizerCamera(cam[10], cam[8], cam[9], self.monitor.data["pos"])
 
@@ -768,7 +763,7 @@ class Sim:
         return False
 
     def brake_and_settle(self, timeout=12.0):
-        """Controlled braking, then wait for the chassis to become calm."""
+        
         self.drive.stop_rover()
         calm_steps = [0]
 
