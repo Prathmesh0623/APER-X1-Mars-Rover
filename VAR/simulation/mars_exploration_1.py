@@ -1,18 +1,4 @@
-"""
-APER-X1 Phase 3 | Mars science exploration, file 1 of 2 : data, adapters and target finding
-=========================================================================================
-Functionality in this file
-    1. Mission configuration (ScienceConfig - limits, timing, detection, arm, drill, return)
-    2. Data model (target / sample / mission-state classes, TargetDatabase, SampleManager)
-    3. Adapters around the rover code from the four aper_part files
-       (ScienceSim, TrackedAutonomy, sample collectors)
-    4. Target detection - simulator-assisted, cross-checked with the LiDAR (TargetDetector)
-    5. Drill site analysis (DrillSiteFinder)
-    6. Target selection and scoring (TargetSelector)
 
-The rover itself (drive, arms, drill, LiDAR, autonomy) comes from aper_part1 ... aper_part4,
-which have to sit in the same folder as this file.
-"""
 
 from __future__ import annotations
 
@@ -33,9 +19,9 @@ import aper_part3_arms_mission
 import aper_part4_autonomy
 
 
-# The old single integration file is now split into four parts (aper_part1 ... aper_part4).
-# "aper" gathers their names in one place, so this file can keep using aper.Sim,
-# aper.Mission, aper.CELL ... exactly as before.
+                                                                                           
+                                                                                
+                                                
 aper = types.SimpleNamespace()
 for _part in (aper_part1_rover_base, aper_part2_sensing_sim,
               aper_part3_arms_mission, aper_part4_autonomy):
@@ -46,60 +32,60 @@ for _part in (aper_part1_rover_base, aper_part2_sensing_sim,
 OUTPUT_DIR = Path(__file__).resolve().parent / "output"
 
 
-# =====================================================================================================
-# MISSION CONFIGURATION (metric units). Values derived from the real URDF / Phase 2 constants are
-# computed from those constants, not typed in.
-# =====================================================================================================
+                                                                                                       
+                                                                                                 
+                                              
+                                                                                                       
 
 @dataclass
 class ScienceConfig:
     mission_name: str = "APER-X1 Phase 3 - Autonomous Mars Science Exploration"
 
-    # --- mission limits ---------------------------------------------------------------------------
-    max_targets: int = 2                    # science targets worked on (arm + drill)
-    max_arm_collections: int = 1            # bay holds one stone per arm side (see bay_slots)
+                                                                                                    
+    max_targets: int = 2                                                             
+    max_arm_collections: int = 1                                                              
     max_drill_operations: int = 1
-    required_arm_samples: int = 1           # needed for status COMPLETED
+    required_arm_samples: int = 1                                        
     required_drill_samples: int = 1
-    arm_attempts_per_target: int = 2        # grasp retries
+    arm_attempts_per_target: int = 2                       
     max_failed_targets: int = 3
     bay_slots: dict = field(default_factory=lambda: {"rl": 1, "rr": 1})
-    arm_order: tuple = ("rl", "rr")         # rear arms: the sample bay is at the rear of the rover
-    drill_core_arm: str = "rr"              # same arm the Phase 2 mission uses for the drill core
+    arm_order: tuple = ("rl", "rr")                                                                
+    drill_core_arm: str = "rr"                                                                    
 
-    # --- timing (simulated seconds) -----------------------------------------------------------------
+                                                                                                      
     mission_timeout_s: float = 3000.0
-    return_time_threshold_s: float = 2400.0     # start the return when this much time has passed
+    return_time_threshold_s: float = 2400.0                                                      
     max_explore_moves: int = 2
     exploration_radius_m: float = 8.0
-    outbound_test_m: float = 0.0                # >0: drive this far out first (return-to-base test)
+    outbound_test_m: float = 0.0                                                                    
 
-    # --- target detection ----------------------------------------------------------------------------
+                                                                                                       
     detection_range_m: float = aper.LIDAR_RANGE
-    max_object_extent_m: float = 3.0            # larger bodies are terrain / backdrop, not targets
+    max_object_extent_m: float = 3.0                                                               
     min_object_extent_m: float = 0.03
-    small_stone_max_m: float = 0.14             # <= : small stone,  <= stone_max_m : stone, else large rock
+    small_stone_max_m: float = 0.14                                                                         
     stone_max_m: float = 0.60
     lidar_confirm_radius_m: float = 0.45
     merge_distance_m: float = 0.60
-    map_limit_m: float = 21.0                   # keep targets this far inside the 50 m map
+    map_limit_m: float = 21.0                                                              
 
-    # --- arm collection geometry (from the gripper numbers in the Phase 2 file) --------------------
-    arm_object_min_m: float = 2 * aper.GRIPPER_CLOSED + 0.065   # closed finger gap is 0.06 m
-    arm_object_max_m: float = 0.125                             # open finger gap is 0.14 m
-    arm_min_grasp_height_m: float = 0.15        # Phase 2: lowest collision-free grasp above the ground
-    place_sample_site: str = "auto"             # auto | always | never
+                                                                                                     
+    arm_object_min_m: float = 2 * aper.GRIPPER_CLOSED + 0.065                                
+    arm_object_max_m: float = 0.125                                                        
+    arm_min_grasp_height_m: float = 0.15                                                               
+    place_sample_site: str = "auto"                                    
     sample_site_distances_m: tuple = (7.0, 9.0, 6.0, 10.0)
     sample_site_clear_m: float = 4.0
-    arm_predock_m: float = 4.5                  # straight reversing run before the dock pose
-    dock_speed: float = 1.5                     # wheel rad/s while reversing onto the sample
+    arm_predock_m: float = 4.5                                                               
+    dock_speed: float = 1.5                                                                  
     dock_clearance_m: float = 0.015
     dock_feasible_window_m: float = 0.15
     dock_timeout_s: float = 90.0
 
-    # --- drilling safety -----------------------------------------------------------------------------
-    drill_standoff_m: float = abs(aper.DRILL_MOUNT[1]) + aper.DRILL_DEPLOY   # drill axis, right of rover
-    drill_patch_radius_m: float = 1.3           # > nav arrival tolerance 0.9 m, so the patch still holds
+                                                                                                       
+    drill_standoff_m: float = abs(aper.DRILL_MOUNT[1]) + aper.DRILL_DEPLOY                               
+    drill_patch_radius_m: float = 1.3                                                                    
     drill_max_slope_deg: float = 8.0
     drill_max_relief_m: float = 0.08
     drill_rock_clearance_m: float = 1.6
@@ -107,7 +93,7 @@ class ScienceConfig:
     drill_approach_m: float = 3.5
     drill_site_radii_m: tuple = (4.0, 6.0, 8.0, 10.0)
 
-    # --- target selection ------------------------------------------------------------------------------
+                                                                                                         
     max_target_distance_m: float = 16.0
     target_max_slope_deg: float = 12.0
     density_radius_m: float = 3.0
@@ -117,18 +103,18 @@ class ScienceConfig:
     priority: dict = field(default_factory=lambda: dict(
         SMALL_STONE=1.0, STONE=0.7, LARGE_ROCK=0.3, DRILL_SITE=0.9))
 
-    # --- return to base ---------------------------------------------------------------------------------
-    return_tolerance_m: float = 1.5             # true distance to the base for "arrived"
+                                                                                                          
+    return_tolerance_m: float = 1.5                                                      
     return_retries: int = 2
 
-    # --- output ----------------------------------------------------------------------------------------
+                                                                                                         
     sample_output_dir: Path = OUTPUT_DIR
     report_output_dir: Path = OUTPUT_DIR
 
 
-# =====================================================================================================
-# DATA MODEL
-# =====================================================================================================
+                                                                                                       
+            
+                                                                                                       
 
 class TargetType(str, Enum):
     SMALL_STONE = "SMALL_STONE"
@@ -199,24 +185,24 @@ class ScienceTarget:
     x: float
     y: float
     z: float
-    distance: float = 0.0                   # from the estimated rover position
-    size: tuple = (0.0, 0.0, 0.0)           # bounding-box extents x, y, z (m); zeros if unknown
-    accessibility: str = "UNEVALUATED"      # ACCESSIBLE | NO_ROUTE | PARTIAL_ROUTE | ARM_INCOMPATIBLE | UNEVALUATED
-    terrain_safety: str = "UNKNOWN"         # SAFE | MARGINAL | UNSAFE | UNKNOWN
+    distance: float = 0.0                                                      
+    size: tuple = (0.0, 0.0, 0.0)                                                               
+    accessibility: str = "UNEVALUATED"                                                                              
+    terrain_safety: str = "UNKNOWN"                                             
     slope_deg: float = 0.0
     relief_m: float = 0.0
     obstacle_density: float = 0.0
-    detection_status: str = "SIMULATOR_KNOWN"   # SIMULATOR_KNOWN | LIDAR_CONFIRMED | LIDAR_ONLY
-    source: str = "simulator"               # simulator | mission_placed | lidar | terrain_analysis
+    detection_status: str = "SIMULATOR_KNOWN"                                                   
+    source: str = "simulator"                                                                      
     status: str = TargetStatus.DETECTED.value
     reject_reason: str = ""
     body_id: int = -1
-    height_above_ground_m: float = 0.0      # object centre above the local ground
+    height_above_ground_m: float = 0.0                                            
     arm_ok: bool = False
     first_seen_s: float = 0.0
     last_seen_s: float = 0.0
     times_detected: int = 1
-    extra: dict = field(default_factory=dict)   # drill-site stand poses etc.
+    extra: dict = field(default_factory=dict)                                
 
     def to_dict(self):
         d = asdict(self)
@@ -279,8 +265,8 @@ class TargetDatabase:
 class SampleRecord:
     sample_id: str
     target_id: str
-    collection_method: str                  # ROBOTIC_ARM | DRILL
-    coordinates: tuple                      # where the sample was taken (x, y, z)
+    collection_method: str                                       
+    coordinates: tuple                                                            
     sample_type: str
     mission_id: str
     status: str = SampleStatus.TARGET_IDENTIFIED.value
@@ -323,7 +309,7 @@ class SampleManager:
         order = {s: i for i, s in enumerate(self.ORDER)}
         new = SampleStatus(status)
         old = SampleStatus(rec.status)
-        if new != SampleStatus.COLLECTION_FAILED and old in order and new in order \
+        if new != SampleStatus.COLLECTION_FAILED and old in order and new in order\
                 and order[new] < order[old]:
             raise ValueError(f"illegal sample transition {old.value} -> {new.value}")
         rec.status = new.value
@@ -349,9 +335,9 @@ class SampleManager:
         return path
 
 
-# =====================================================================================================
-# SMALL ADAPTERS AROUND THE EXISTING CODE
-# =====================================================================================================
+                                                                                                       
+                                         
+                                                                                                       
 
 class ScienceSim(aper.Sim):
     """Sim that keeps the environment dict (Sim._load_world only returns height_at)."""
@@ -400,7 +386,7 @@ class BayExitMixin:
     """After the release, narrow the open gripper (still wider than the stone) so the fingers clear the
     drawer wall. The original collision check (5 mm margin) then runs unchanged; nothing is disabled."""
 
-    EXIT_OPENING = 0.016           # per finger; the finger gap becomes 0.06 + 2 * 0.016 = 0.092 m > 0.08 m stone
+    EXIT_OPENING = 0.016                                                                                         
 
     def _cartesian(self, start, goal, pitch, segments=3):
         if self.rock is not None and goal[2] > start[2] + 0.1 and self._in_drawer():
@@ -435,13 +421,13 @@ class TargetSampleCollector(BayExitMixin, aper.SampleCollector):
         return (problem is None), (problem or "")
 
     def _choose_site(self, ledge_height):
-        if ledge_height == 0.0:                     # information only: could a ground stone be reached?
+        if ledge_height == 0.0:                                                                         
             return super()._choose_site(0.0)
         if not self.reachable()[0]:
             return None, None
         return p.getBasePositionAndOrientation(self.target_body)[0], 0.0
 
-    def _spawn_sample(self, centre, heading):       # adopt the existing stone, create nothing
+    def _spawn_sample(self, centre, heading):                                                 
         self.rock, self.ledge = self.target_body, None
 
 
@@ -473,21 +459,21 @@ def rot2(yaw, v):
     return (c * v[0] - s * v[1], s * v[0] + c * v[1])
 
 
-# =====================================================================================================
-# FUNCTIONALITY 1 - TARGET DETECTION (simulator-assisted, cross-checked with the LiDAR)
-# =====================================================================================================
+                                                                                                       
+                                                                                       
+                                                                                                       
 
 class TargetDetector:
     def __init__(self, sim, cfg, db: TargetDatabase, env):
         self.sim, self.cfg, self.db = sim, cfg, db
-        self.bodies = {}                  # body id -> dict(source=..., ledge=..., placed=bool)
-        self.obstacle_boxes = []          # (x, y, radius) of every known body, for LiDAR-only filtering
+        self.bodies = {}                                                                       
+        self.obstacle_boxes = []                                                                        
         self.env_keys = sorted(env.keys()) if isinstance(env, dict) else []
-        self.grid = None                  # occupancy grid, set by the mission
+        self.grid = None                                                      
         self.pose_fn = lambda: tuple(sim.monitor.data["pos"][:2])
         self._scan_bodies(env)
 
-    # -- body discovery ---------------------------------------------------------------------------------
+                                                                                                         
     @staticmethod
     def _ids_from_env(env):
         ids = set()
@@ -534,7 +520,7 @@ class TargetDetector:
     def known_rock_xy(self):
         return [(x, y, r) for x, y, r in self.obstacle_boxes]
 
-    # -- classification ---------------------------------------------------------------------------------
+                                                                                                         
     def classify(self, ext):
         m = max(ext[0], ext[1], ext[2])
         if m <= self.cfg.small_stone_max_m:
@@ -548,14 +534,14 @@ class TargetDetector:
         width = min(ext[0], ext[1])
         longest = max(ext[0], ext[1], ext[2])
         if not (self.cfg.arm_object_min_m <= width and longest <= self.cfg.arm_object_max_m):
-            return False, f"size {ext[0]:.2f}x{ext[1]:.2f}x{ext[2]:.2f} m is outside the gripper range " \
+            return False, f"size {ext[0]:.2f}x{ext[1]:.2f}x{ext[2]:.2f} m is outside the gripper range "\
                           f"{self.cfg.arm_object_min_m:.3f}-{self.cfg.arm_object_max_m:.3f} m"
         if height_above_ground < self.cfg.arm_min_grasp_height_m:
-            return False, f"centre {height_above_ground:.2f} m above ground is below the arm's lowest " \
+            return False, f"centre {height_above_ground:.2f} m above ground is below the arm's lowest "\
                           f"grasp height {self.cfg.arm_min_grasp_height_m:.2f} m"
         return True, ""
 
-    # -- LiDAR cross-check -------------------------------------------------------------------------------
+                                                                                                          
     def _lidar_confirms(self, x, y, half):
         r = half + self.cfg.lidar_confirm_radius_m
         for key in self.sim.perception.hazards:
@@ -580,16 +566,16 @@ class TargetDetector:
             frac = float(np.mean(win == g.OCCUPIED)) if win.size else 0.0
         return min(1.0, max(rocks / 6.0, frac / 0.2))
 
-    # -- one detection pass -------------------------------------------------------------------------------
+                                                                                                           
     def update(self):
         sim, cfg = self.sim, self.cfg
-        rover = tuple(sim.monitor.data["pos"][:2])           # the sensor is physically here
+        rover = tuple(sim.monitor.data["pos"][:2])                                          
         est = self.pose_fn()
         new = updated = 0
         for uid, info in list(self.bodies.items()):
             existing = self.db.find_body(uid)
             if existing and existing.status in (TargetStatus.COMPLETED.value, TargetStatus.FAILED.value):
-                continue                                      # a carried stone is no longer a map target
+                continue                                                                                 
             centre, ext = body_box(uid)
             if math.hypot(centre[0] - rover[0], centre[1] - rover[1]) > cfg.detection_range_m:
                 continue
@@ -644,16 +630,16 @@ class TargetDetector:
         hazards, added = self.sim.perception.hazards, 0
         for group in self._hazard_groups():
             kinds = {hazards[k][0] for k in group}
-            if not kinds & {"medium", "large"}:               # slopes / depressions are not rocks
+            if not kinds & {"medium", "large"}:                                                   
                 continue
             pts = np.array([((k[0] + .5) * aper.CELL, (k[1] + .5) * aper.CELL) for k in group])
             cx, cy = pts.mean(axis=0)
             width = float(np.ptp(pts, axis=0).max() + aper.CELL)
             height = max(hazards[k][1] for k in group)
             if width > self.cfg.max_object_extent_m or math.hypot(cx - rover[0], cy - rover[1]) < 1.8:
-                continue                                       # terrain feature / the rover's own bay
+                continue                                                                              
             if any(math.hypot(cx - bx, cy - by) <= r + 0.4 for bx, by, r in self.obstacle_boxes):
-                continue                                       # already explained by a known body
+                continue                                                                          
             gz = float(self.sim.height_at(cx, cy))
             ext = (width, width, height)
             t, is_new = self.db.add(self.classify(ext), cx, cy, gz, size=ext, source="lidar",
@@ -673,9 +659,9 @@ class TargetDetector:
         return added
 
 
-# =====================================================================================================
-# DRILL SITE ANALYSIS
-# =====================================================================================================
+                                                                                                       
+                     
+                                                                                                       
 
 class DrillSiteFinder:
     """Terrain patches where the drill axis (1.05 m to the rover's right) can safely be placed."""
@@ -714,7 +700,7 @@ class DrillSiteFinder:
                 y = rover_xy[1] + radius * math.sin(math.radians(deg))
                 if abs(x) > cfg.map_limit_m or abs(y) > cfg.map_limit_m:
                     continue
-                if grid is not None:                       # the patch must have been mapped by the LiDAR
+                if grid is not None:                                                                     
                     cx, cy = grid.to_cell(x, y)
                     r = int(cfg.drill_patch_radius_m / grid.res)
                     win = grid.cells[max(0, cy - r):cy + r + 1, max(0, cx - r):cx + r + 1]
@@ -749,9 +735,9 @@ class DrillSiteFinder:
         return patch_stats(self.sim.height_at, xy[0], xy[1], 1.0, 5)[0]
 
 
-# =====================================================================================================
-# FUNCTIONALITY 2 - TARGET SELECTION
-# =====================================================================================================
+                                                                                                       
+                                    
+                                                                                                       
 
 @dataclass
 class Evaluation:
@@ -825,7 +811,7 @@ class TargetSelector:
         best, checked = None, 0
         for e in shortlist:
             if best is not None and checked >= self.cfg.top_k_route_checks:
-                evals.append(e)                       # ranked lower: no route search needed
+                evals.append(e)                                                             
                 continue
             checked += 1
             status, length, msg = self.route_fn(e.target, kind)
