@@ -1,19 +1,4 @@
-"""
-APER-X1 Mars rover | Part 4 of 4 : autonomous exploration
-==========================================================
-Functionality in this file
-    1. Autonomy configuration (map size, planner margins, navigation limits)
-    2. Rover localization - wheel odometry corrected by GPS (Localizer)
-    3. Occupancy grid and coordinate conversions (OccupancyGrid)
-    4. Terrain mapping and the live map window (TerrainMapper, MapView)
-    5. Path planning - A*, path smoothing, re-planning (astar, PathPlanner)
-    6. Waypoint tracking, arc selection and adaptive speed
-       (WaypointTracker, choose_curvature, ReplanMonitor, select_speed)
-    7. Autonomous mission to a destination coordinate plus the logic self-test
-       (AutonomousMission, autonomy_selftest)
 
-Needs part 1, part 2 and part 3 (Navigator).
-"""
 
 from __future__ import annotations
 import heapq
@@ -36,49 +21,49 @@ from simulation.aper_part1_rover_base import (
 from simulation.aper_part3_arms_mission import Navigator
 
 
-# =====================================================
-# AUTONOMOUS EXPLORATION CONFIGURATION
-# =====================================================
+                                                       
+                                      
+                                                       
 
-AUTO_TARGET = (8.0, 6.0)             # world metres, used when --target is not given
-AUTO_ALTERNATE_TARGET = (-8.0, -6.0)  # used if the rover already stands near AUTO_TARGET
+AUTO_TARGET = (8.0, 6.0)                                                            
+AUTO_ALTERNATE_TARGET = (-8.0, -6.0)                                                     
 
-MAP_WIDTH_M = 50.4                   # terrain is 50 x 50 m
+MAP_WIDTH_M = 50.4                                         
 MAP_HEIGHT_M = 50.4
-MAP_RESOLUTION = CELL                # metres per cell (same as the LiDAR elevation grid)
-MAP_ORIGIN = (-25.2, -25.2)          # world position of the lower-left corner
+MAP_RESOLUTION = CELL                                                                    
+MAP_ORIGIN = (-25.2, -25.2)                                                   
 MAP_MAX_RANGE = LIDAR_RANGE
 MAP_UPDATE_PERIOD_S = 0.2
-MAP_WINDOW_PERIOD_S = 0.6            # wall-clock seconds
+MAP_WINDOW_PERIOD_S = 0.6                                
 
-PLAN_MARGINS = (1.35, 1.15)          # obstacle safety radius, preferred then minimum, m
-PLAN_LAST_MARGIN = 1.0               # tight fallback, just outside the wheels (0.97 m)
-PLAN_ESCAPE_M = 2.0                  # area in which a boxed-in rover may drive out
-PLAN_MIN_GAIN_M = 1.5                # a partial route must get this much closer
+PLAN_MARGINS = (1.35, 1.15)                                                             
+PLAN_LAST_MARGIN = 1.0                                                                 
+PLAN_ESCAPE_M = 2.0                                                                
+PLAN_MIN_GAIN_M = 1.5                                                           
 PLAN_RETRIES = 3
-PLAN_UNKNOWN_COST = 1.3              # cost factor for unexplored cells
+PLAN_UNKNOWN_COST = 1.3                                                
 
-NAV_CONTROL_STEPS = 48               # one control decision per LiDAR scan (0.2 s)
+NAV_CONTROL_STEPS = 48                                                            
 NAV_LOOKAHEAD_M = 2.5
 NAV_ARRIVAL_TOL = WAYPOINT_TOLERANCE
-NAV_STOP_CLEARANCE = 0.8             # an arc with less free distance is not driven
-NAV_STALL_S = 25.0                   # no progress for this long forces a replan
-NAV_TIMEOUT_S = 300.0                # simulated seconds
+NAV_STOP_CLEARANCE = 0.8                                                           
+NAV_STALL_S = 25.0                                                              
+NAV_TIMEOUT_S = 300.0                                   
 NAV_MAX_RECOVERIES = 6
 
 REPLAN_CHECK_S = 1.0
 REPLAN_MIN_INTERVAL_S = 3.0
 
-NORMAL_SPEED = 5.0                   # rad/s at the wheels (limit is WHEEL_SPEED = 9)
-# The spinning mast looks away from the front for up to about 3 s, so a test
-# obstacle must appear far enough ahead to be seen in time.
+NORMAL_SPEED = 5.0                                                                   
+                                                                            
+                                                           
 TEST_OBSTACLE_AHEAD_M = 6.5
 TEST_OBSTACLE_MIN_M = 6.0
-CAUTIOUS_SPEED = SLOW_SPEED          # 4.0
+CAUTIOUS_SPEED = SLOW_SPEED               
 SLOW_TERRAIN_SPEED = 2.5
 STOP_SPEED = 0.0
 
-GPS_FUSION_GAIN = 0.15               # complementary filter weight of each GPS fix
+GPS_FUSION_GAIN = 0.15                                                            
 
 MISSION_STATES = (
     "MISSION_INITIALIZATION", "MISSION_READY", "MISSION_MAPPING", "MISSION_PLANNING",
@@ -86,9 +71,9 @@ MISSION_STATES = (
     "MISSION_DESTINATION_REACHED", "MISSION_SAFE_STOP", "MISSION_FAILED")
 
 
-# =====================================================
-# ROVER LOCALIZATION
-# =====================================================
+                                                       
+                    
+                                                       
 
 class Localizer:
     """Wheel odometry from the rear wheel joints, corrected by the simulated GPS.
@@ -103,7 +88,7 @@ class Localizer:
                  forward_sign, now):
         self.radius, self.forward_sign = wheel_radius, forward_sign
         self.x, self.y = float(start_xy[0]), float(start_xy[1])
-        self.odom_x, self.odom_y = self.x, self.y      # pure odometry, for comparison
+        self.odom_x, self.odom_y = self.x, self.y                                     
         self.yaw, self.velocity = yaw, 0.0
         self._wheels = (left_angle, right_angle)
         self._time = now
@@ -115,8 +100,8 @@ class Localizer:
         dl = left_angle - self._wheels[0]
         dr = right_angle - self._wheels[1]
         dist = self.forward_sign * self.radius * (dl + dr) / 2.0
-        # Move the rear axle along the mean heading, then re-apply the lever arm
-        # so that turning also moves the base_link origin correctly.
+                                                                                
+                                                                    
         mid = self.yaw + wrap_angle(yaw - self.yaw) / 2.0
         a = -self.REAR_AXLE_X
         dx = dist * math.cos(mid) + a * (math.cos(yaw) - math.cos(self.yaw))
@@ -152,15 +137,15 @@ def model_wheel_radius(model):
     """Wheel radius from the loaded model's collision cylinder."""
     shapes = p.getCollisionShapeData(model.body, model.links["rear_left_wheel"])
     if shapes and shapes[0][2] == p.GEOM_CYLINDER:
-        radius = float(shapes[0][3][1])          # dimensions = (length, radius, -)
-        if abs(radius - WHEEL_RADIUS) < 0.2 * WHEEL_RADIUS:     # sanity check
+        radius = float(shapes[0][3][1])                                            
+        if abs(radius - WHEEL_RADIUS) < 0.2 * WHEEL_RADIUS:                   
             return radius
     return WHEEL_RADIUS
 
 
-# =====================================================
-# 2D OCCUPANCY GRID
-# =====================================================
+                                                       
+                   
+                                                       
 
 class OccupancyGrid:
     UNKNOWN, FREE, OCCUPIED = -1, 0, 1
@@ -171,8 +156,8 @@ class OccupancyGrid:
         self.origin = (float(origin[0]), float(origin[1]))
         self.nx = int(round(width / self.res))
         self.ny = int(round(height / self.res))
-        self.cells = np.full((self.ny, self.nx), self.UNKNOWN, np.int8)   # [iy, ix]
-        self.terrain_block = np.zeros((self.ny, self.nx), bool)           # unsafe slopes
+        self.cells = np.full((self.ny, self.nx), self.UNKNOWN, np.int8)             
+        self.terrain_block = np.zeros((self.ny, self.nx), bool)                          
 
     def to_cell(self, x, y):
         return (int(math.floor((x - self.origin[0]) / self.res + 1e-9)),
@@ -256,9 +241,9 @@ class OccupancyGrid:
                 (("unknown", self.UNKNOWN), ("free", self.FREE), ("occupied", self.OCCUPIED))}
 
 
-# =====================================================
-# TERRAIN MAPPING
-# =====================================================
+                                                       
+                 
+                                                       
 
 def sensor_to_world(sensor_pos, sensor_orn, point):
     rot = np.array(p.getMatrixFromQuaternion(sensor_orn)).reshape(3, 3)
@@ -287,7 +272,7 @@ class TerrainMapper:
         self.sim, self.grid = sim, grid
         self._scan = -1
         self._time = -1e9
-        self.known = {}                 # perception key -> hazard kind (remembered)
+        self.known = {}                                                             
         self.updates = 0
 
     def update(self, force=False):
@@ -301,8 +286,8 @@ class TerrainMapper:
             self.grid.add_free_rays(scan["sensor_pos"], scan["hits_world"])
             self.updates += 1
         perception = sim.perception
-        # A remembered obstacle is removed only if it was observed again and is
-        # no longer classified as a hazard. Merely forgetting it keeps it.
+                                                                               
+                                                                          
         for key in [k for k in self.known
                     if k in perception.cells and k not in perception.hazards]:
             del self.known[key]
@@ -352,7 +337,7 @@ class MapView:
     def render(self, pose, yaw, start, goal, path, lines):
         g, s = self.grid, self.scale
         colour = np.zeros((g.ny, g.nx, 3), np.uint8)
-        colour[:] = (90, 90, 90)                              # unknown
+        colour[:] = (90, 90, 90)                                       
         colour[g.cells == g.FREE] = (215, 215, 215)
         colour[g.terrain_block] = (60, 140, 230)
         colour[g.cells == g.OCCUPIED] = (40, 40, 200)
@@ -398,9 +383,9 @@ class MapView:
         return path
 
 
-# =====================================================
-# A* PATH PLANNING
-# =====================================================
+                                                       
+                  
+                                                       
 
 def line_is_free(blocked, a, b):
     """True if the straight segment between two cells crosses no blocked cell."""
@@ -446,7 +431,7 @@ def astar(blocked, start, goal, unknown=None, unknown_cost=PLAN_UNKNOWN_COST):
             if not (0 <= x < nx and 0 <= y < ny) or blocked[y, x]:
                 continue
             if dx and dy and (blocked[cell[1], x] or blocked[y, cell[0]]):
-                continue                                   # no corner cutting
+                continue                                                      
             if unknown is not None and unknown[y, x]:
                 step *= unknown_cost
             new = cost + step
@@ -540,7 +525,7 @@ class PathPlanner:
                 self.message = f"route found, margin {margin:.2f} m"
                 return result
             self.message = f"no route exists with a {margin:.2f} m safety margin"
-        # A destination that is itself blocked is reported, not approached.
+                                                                           
         if grid.inflated(PLAN_LAST_MARGIN)[goal[1], goal[0]]:
             return None
         for margin in margins[1:]:
@@ -560,9 +545,9 @@ class PathPlanner:
         return None
 
 
-# =====================================================
-# WAYPOINT NAVIGATION
-# =====================================================
+                                                       
+                     
+                                                       
 
 class WaypointTracker:
     """Holds the waypoint list and gives the steering target on the route."""
@@ -572,7 +557,7 @@ class WaypointTracker:
         if len(self.points) == 1:
             self.points = self.points * 2
         self.tolerance = tolerance
-        self.index = 1                          # waypoint currently driven towards
+        self.index = 1                                                             
 
     @property
     def current(self):
@@ -617,9 +602,9 @@ class WaypointTracker:
         return float(np.linalg.norm(np.array(pos[:2]) - self.points[-1])) < self.tolerance
 
 
-# =====================================================
-# DYNAMIC OBSTACLE RESPONSE
-# =====================================================
+                                                       
+                           
+                                                       
 
 def choose_curvature(desired, max_curv, free_distance, arc_penalty, need):
     """Safest steering arc closest to the desired one, or None if all are blocked.
@@ -667,7 +652,7 @@ def footprint_distance(obstacles, rear_xy, yaw, curvature, direction=1):
         rel = (near - (px, py)) @ np.array([[c, -s], [s, c]])
         return (rel[:, 0] > -0.3) & (rel[:, 0] < WHEELBASE_M + 0.3) & (np.abs(rel[:, 1]) < 1.2)
 
-    already = inside(x, y, yaw)           # cells touching now must not freeze the rover
+    already = inside(x, y, yaw)                                                         
     travelled, ds = 0.0, 0.15
     while travelled < LOOKAHEAD:
         yaw += direction * curvature * ds
@@ -679,9 +664,9 @@ def footprint_distance(obstacles, rear_xy, yaw, curvature, direction=1):
     return LOOKAHEAD
 
 
-# =====================================================
-# DYNAMIC PATH REPLANNING
-# =====================================================
+                                                       
+                         
+                                                       
 
 class ReplanMonitor:
     """Event-based trigger: replan only when the remaining route becomes blocked."""
@@ -699,7 +684,7 @@ class ReplanMonitor:
             for i in range(int(length / (self.grid.res / 2)) + 1):
                 d = min(length, i * self.grid.res / 2)
                 if travelled + d < skip:
-                    continue               # the immediate area is handled by braking
+                    continue                                                         
                 q = a + (b - a) * (d / length if length else 0.0)
                 ix, iy = self.grid.to_cell(q[0], q[1])
                 if self.grid.inside(ix, iy) and blocked[iy, ix]:
@@ -719,9 +704,9 @@ class ReplanMonitor:
         self._replanned = now
 
 
-# =====================================================
-# TERRAIN-AWARE SPEED CONTROL
-# =====================================================
+                                                       
+                             
+                                                       
 
 def select_speed(ground, roll_deg, pitch_deg, hazard_distance, free_distance,
                  goal_distance, heading_error):
@@ -744,15 +729,15 @@ def select_speed(ground, roll_deg, pitch_deg, hazard_distance, free_distance,
         return SLOW_TERRAIN_SPEED, "approaching destination"
     if surface in ("uneven", "sloped") or tilt > 10:
         return CAUTIOUS_SPEED, f"{surface} ground"
-    if free_distance < LOOKAHEAD or surface == "unknown" \
+    if free_distance < LOOKAHEAD or surface == "unknown"\
             or (hazard_distance is not None and hazard_distance < 2.5):
         return CAUTIOUS_SPEED, "limited clearance or unmeasured ground"
     return NORMAL_SPEED, "safe flat ground"
 
 
-# =====================================================
-# AUTONOMOUS MISSION MANAGER
-# =====================================================
+                                                       
+                            
+                                                       
 
 class AutonomousMission:
     """Coordinates mapping, localization, planning and driving.
@@ -777,7 +762,7 @@ class AutonomousMission:
         self.mapper = TerrainMapper(sim, self.grid)
         self.planner = PathPlanner(self.grid)
         self.replan_monitor = ReplanMonitor(self.grid)
-        self.avoider = Navigator(sim, arms)          # existing obstacle assessment
+        self.avoider = Navigator(sim, arms)                                        
         self.view = MapView(sim.gui, self.grid)
         self.localizer = None
         self.tracker = None
@@ -798,7 +783,7 @@ class AutonomousMission:
         self._report = 0.0
         self._view_time = -1e9
 
-    # -- helpers --------------------------------------------------------------
+                                                                               
     def set_state(self, state, note=""):
         if state not in MISSION_STATES:
             raise ValueError(f"unknown mission state {state}")
@@ -869,13 +854,13 @@ class AutonomousMission:
         return (self.pose(), yaw, self.start, self.goal or self.start, path,
                 self._status_lines())
 
-    # -- mission steps ---------------------------------------------------------
+                                                                                
     def initialise(self):
         sim = self.sim
         self.set_state("MISSION_INITIALIZATION")
         if sim.monitor.unsafe_reason:
             return False, f"rover is unsafe: {sim.monitor.unsafe_reason}"
-        if not self.arms.all_folded() or sim.model.q("drill_extension_joint") > 0.01 \
+        if not self.arms.all_folded() or sim.model.q("drill_extension_joint") > 0.01\
                 or sim.model.q("drill_deploy_joint") > 0.02:
             return False, "arms or drill not stowed; refusing to drive"
         sim.brake_and_settle()
@@ -883,7 +868,7 @@ class AutonomousMission:
         sim.mast_spin()
         sim.auto_lidar = True
         d = sim.monitor.data
-        # Initial estimate from the GPS fixes taken while standing still.
+                                                                         
         fixes = sim.gps.fixes[-GPS_SMOOTH:]
         if fixes:
             e = sum(f["e"] for f in fixes[-3:]) / len(fixes[-3:])
@@ -924,7 +909,7 @@ class AutonomousMission:
         if blocked[iy, ix]:
             if self.user_target is not None:
                 return False, f"destination {goal} is blocked by a mapped obstacle"
-            for radius in (0.9, 1.5, 2.1, 2.7):            # default target only
+            for radius in (0.9, 1.5, 2.1, 2.7):                                 
                 for a in range(0, 360, 30):
                     q = (goal[0] + radius * math.cos(math.radians(a)),
                          goal[1] + radius * math.sin(math.radians(a)))
@@ -1011,7 +996,7 @@ class AutonomousMission:
 
     def _maybe_drop_block(self):
         """Test aid: a real static obstacle, to be found by the LiDAR."""
-        if not self.drop_obstacle or self.block_body is not None or self._block_refused \
+        if not self.drop_obstacle or self.block_body is not None or self._block_refused\
                 or self.travelled < 1.0:
             return
         here = np.array(self.pose())
@@ -1032,9 +1017,9 @@ class AutonomousMission:
             before = self.tracker.carrot(here, TEST_OBSTACLE_AHEAD_M - 1.0)
             yaw = math.atan2(q[1] - before[1], q[0] - before[0])
         env = self.sim.env_api
-        if env is None:                                      # --flat mode
+        if env is None:                                                   
             from simulation import mars_environment as env
-        # a row of stones across the route (--block-route), otherwise one stone
+                                                                               
         offsets = (-1.2, -0.6, 0.0, 0.6, 1.2) if self.block_route else (0.0,)
         self.block_stones = []
         for i, off in enumerate(offsets):
@@ -1058,7 +1043,7 @@ class AutonomousMission:
         for k in self.mapper.known:
             dx = (k[0] + 0.5) * CELL - self.block_pos[0]
             dy = (k[1] + 0.5) * CELL - self.block_pos[1]
-            if abs(c * dx + s * dy) < self.block_half[0] + CELL \
+            if abs(c * dx + s * dy) < self.block_half[0] + CELL\
                     and abs(-s * dx + c * dy) < self.block_half[1] + CELL:
                 self.block_detected = True
                 print("[TEST] LiDAR detected the test obstacle; it is now on the map")
@@ -1073,9 +1058,9 @@ class AutonomousMission:
         if self.recoveries > NAV_MAX_RECOVERIES:
             return False
         before = self.sim.now
-        self.avoider.reverse(1.0)                      # existing, safe reversing
+        self.avoider.reverse(1.0)                                                
         if self.sim.now > before:
-            self.tick(1)                               # account for the reversed distance
+            self.tick(1)                                                                  
         for _ in range(3):
             if self.make_plan("MISSION_REPLANNING"):
                 self.replans += 1
@@ -1100,7 +1085,7 @@ class AutonomousMission:
                 self.tracker.index = len(self.tracker.points) - 1
                 self.waypoints_passed += 1
                 return True, "destination reached"
-            if self.tracker.arrived(pos):          # end of a partial route
+            if self.tracker.arrived(pos):                                  
                 left_over = math.dist(pos, self.goal)
                 if left_over > partial_best - 1.0:
                     return False, "no route onwards from the closest reachable point"
@@ -1136,16 +1121,16 @@ class AutonomousMission:
             if abs(error) > math.pi / 2:
                 desired = math.copysign(drive.max_curv, error)
 
-            # Three-point turn: the turning radius is about 3.8 m, so a target
-            # far behind (or inside the turning circle) needs a reversing leg.
-            behind = abs(error) > math.radians(100) \
+                                                                              
+                                                                              
+            behind = abs(error) > math.radians(100)\
                 or (goal_dist < 3.5 and abs(error) > math.radians(55))
             if behind and reverse_until <= sim.now:
                 k = -math.copysign(drive.max_curv, error)
                 if self.free_distance(k, -1) > 1.2:
                     reverse_until, reverse_curv = sim.now + 3.0, k
             if reverse_until > sim.now:
-                if abs(error) < math.radians(35) \
+                if abs(error) < math.radians(35)\
                         or self.free_distance(reverse_curv, -1) < NAV_STOP_CLEARANCE:
                     reverse_until = 0.0
                     drive.stop_rover()
@@ -1179,7 +1164,7 @@ class AutonomousMission:
 
             near = sim.obstacle_list[0] if sim.obstacle_list else None
             hazard = near["distance"] if near and abs(near["bearing_deg"]) < 60 else None
-            # Distances shorter than the remaining leg do not count as "limited".
+                                                                                 
             speed, self.speed_reason = select_speed(
                 sim.ground, d["roll"], d["pitch"], hazard,
                 LOOKAHEAD if free >= min(LOOKAHEAD, goal_dist) else free, goal_dist, error)
@@ -1207,7 +1192,7 @@ class AutonomousMission:
 
     def finish(self, ok, detail):
         sim = self.sim
-        self.drive.stop_rover()                       # braking is rate limited
+        self.drive.stop_rover()                                                
         self.tick(1)
         sim.brake_and_settle()
         self.drive.set_curvature(0.0)
@@ -1234,7 +1219,7 @@ class AutonomousMission:
         print(f"  Obstacles mapped     {self.mapper.obstacle_count()}")
         print(f"  Replans / avoidances {self.replans} / {self.avoidances}")
         print(f"  Speed levels used    {sorted(self.speed_levels)} rad/s")
-        if self.block_body is not None:               # left in the scene to look at
+        if self.block_body is not None:                                             
             print(f"  Test obstacle        detected: {'yes' if self.block_detected else 'NO'}, "
                   f"contact with rover: {'YES' if self.block_contact_seen else 'no'}, "
                   f"replans after placing: {self.replans - self.replans_at_drop}")
@@ -1296,7 +1281,7 @@ class AutonomousMission:
             ("7 localization", verdict(drove, error < 1.0), f"final error {error:.2f} m"),
             ("8 mission manager", verdict(True, ok), f"{self.state}: {detail}"),
         ]
-        if self.drop_obstacle:                    # judge 4 and 5 against the test obstacle
+        if self.drop_obstacle:                                                             
             placed = self.block_body is not None
             after = self.replans - self.replans_at_drop if placed else 0
             safe = self.block_detected and not self.block_contact_seen
@@ -1354,7 +1339,7 @@ def autonomy_selftest():
     planner = PathPlanner(open_grid)
     check("A* on open terrain", planner.plan((0, 0), (8, 6)) is not None)
     for k in range(-6, 7):
-        open_grid.mark_hazard((13, k))                    # wall near x = 4 m
+        open_grid.mark_hazard((13, k))                                       
     around = planner.plan((0, 0), (8, 0))
     check("A* goes around an obstacle",
           around is not None and max(abs(open_grid.to_world(*c)[1]) for c in around[1]) > 2.5)
@@ -1364,7 +1349,7 @@ def autonomy_selftest():
     check("partial route towards an unreachable side",
           planner.plan((0, 0), (8, 0)) is not None and planner.partial)
     boxed = OccupancyGrid()
-    for k in range(-7, 8):                                # closed ring round the start
+    for k in range(-7, 8):                                                             
         for key in ((k, 7), (k, -7), (7, k), (-7, k)):
             boxed.mark_hazard(key)
     check("A* reports no route", PathPlanner(boxed).plan((0, 0), (8, 0)) is None)
