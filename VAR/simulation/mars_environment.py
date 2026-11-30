@@ -41,13 +41,7 @@ def _smoothstep(edge0, edge1, x):
 
 
 def _periodic_noise(n, beta, rng, kmin=0):
-    """
-    Tileable fractal ("1/f^beta") noise on an n x n grid, zero mean / unit std.
-
-    beta ~ 0   : white noise (grain)
-    beta ~ 2   : natural looking bumps
-    beta ~ 3+  : very smooth, large rolling shapes
-    """
+    
     freq = np.fft.fftfreq(n) * n
     kx, ky = np.meshgrid(freq, freq)
     k = np.hypot(kx, ky)
@@ -64,7 +58,7 @@ def _periodic_noise(n, beta, rng, kmin=0):
 
 
 def _sample_height(heights, res, x, y):
-    """Bilinear height lookup. heights is indexed [iy, ix], grid centred on 0,0."""
+    
     n = heights.shape[0]
     fx = np.clip(np.asarray(x, dtype=float) / res + (n - 1) / 2.0, 0.0, n - 1.000001)
     fy = np.clip(np.asarray(y, dtype=float) / res + (n - 1) / 2.0, 0.0, n - 1.000001)
@@ -80,7 +74,7 @@ def _sample_height(heights, res, x, y):
 
 
 def _blur(a, sigma):
-    """Gaussian blur (sigma in grid cells) via FFT; removes steep, jagged slopes."""
+    
     n = a.shape[0]
     f = np.fft.fftfreq(n)
     kx, ky = np.meshgrid(f, f)
@@ -89,10 +83,7 @@ def _blur(a, sigma):
 
 
 def _terrace(level, sharpness=0.48):
-    """
-    Turn a smooth field into stair-steps (layered rock ledges).
-    Flat shelves separated by short steep risers.
-    """
+    
     base = np.floor(level)
     frac = level - base
     return base + _smoothstep(0.5 - sharpness, 0.5 + sharpness, frac)
@@ -103,13 +94,7 @@ def _terrace(level, sharpness=0.48):
                                                                               
 
 def _generate_heightmap(n, res, rng, relief, crater_count, spawn_clear):
-    """
-    Returns (heights[iy, ix] in metres, list_of_craters, rock_mask[iy, ix] 0..1).
-
-    The rover spawn area around (0, 0) is flattened to exactly 0 and the outer
-    border is tapered to 0 so it blends into the far-ground plane.
-    rock_mask is ~1 on rocky outcrops and ~0 on open sand (used to place rocks).
-    """
+    
     half = (n - 1) * res / 2.0
     coords = (np.arange(n) - (n - 1) / 2.0) * res
     X, Y = np.meshgrid(coords, coords)                                      
@@ -233,10 +218,7 @@ def _write_png(path, rgb):
 
 
 def _make_ground_texture(path, size, rng):
-    """
-    Tileable orange-sand texture with dark brown rock patches, streaks and
-    speckles. Returns its mean RGB colour (0-1).
-    """
+   
     low = _periodic_noise(size, 2.4, rng, kmin=3)
     mid = _periodic_noise(size, 1.8, rng, kmin=8)
     fine = _periodic_noise(size, 1.0, rng)
@@ -313,10 +295,7 @@ def _icosphere(subdivisions):
 
 
 def _write_obj(path, vertices, faces, orient_point):
-    """
-    Write a flat-shaded OBJ. Each triangle is wound so that its normal points
-    away from `orient_point` (callable: face_centroid -> reference point).
-    """
+   
     lines = []
     for v in vertices:
         lines.append("v %.5f %.5f %.5f" % tuple(v))
@@ -347,11 +326,7 @@ def _write_obj(path, vertices, faces, orient_point):
 
 
 def _make_rock_mesh(path, rng):
-    """
-    Lumpy, faceted, rather flat rock (slab-like, like weathered outcrop debris),
-    flat-bottomed, horizontal radius normalised to 1 and resting on z = 0.
-    Returns the mesh height (z extent) at unit scale.
-    """
+    
     verts, faces = _icosphere(2)
 
     radius = np.ones(len(verts))
@@ -377,7 +352,7 @@ def _make_rock_mesh(path, rng):
 
 
 def _ridge_profile(count, rng, h_min, h_max):
-    """Periodic ridge heights (skyline) between h_min and h_max."""
+    
     theta = np.linspace(0.0, 2.0 * math.pi, count, endpoint=False)
     signal = np.zeros(count)
     for k in range(1, 60):
@@ -387,7 +362,7 @@ def _ridge_profile(count, rng, h_min, h_max):
 
 
 def _write_ridge_ring_obj(path, radius, heights):
-    """A ring of hills around the world, wound so the inside surface faces the viewer."""
+    
     count = len(heights)
     theta = np.linspace(0.0, 2.0 * math.pi, count, endpoint=False)
     bottom = np.stack([radius * np.cos(theta), radius * np.sin(theta), np.full(count, -0.1)], axis=1)
@@ -415,7 +390,7 @@ def _write_ridge_ring_obj(path, radius, heights):
                                                                               
 
 def _cast_down(xs, ys, top=100.0, only_body=None):
-    """Ray-cast straight down. Returns (z[], normal[]) with nan where nothing was hit."""
+    
     zs = np.full(len(xs), np.nan)
     normals = np.tile(np.array([0.0, 0.0, 1.0]), (len(xs), 1))
     chunk = 4000
@@ -467,11 +442,7 @@ def _fit(heights, res, xs, ys, measured):
 
 
 def _build_terrain(heights, res, texture_repeats, rng):
-    """
-    Create the heightfield body and make sure the physical surface really matches
-    `heights` (same axes, same vertical position). Different PyBullet builds can
-    differ in how they read the data, so this is measured with ray casts and fixed.
-    """
+    
     n = heights.shape[0]
     half = (n - 1) * res / 2.0
     sample_xs = rng.uniform(-half + 2.0, half - 2.0, 80)
@@ -512,17 +483,14 @@ _ROCK_PALETTE = [
 
 
 def _sample_rock_radius(rng, r_min=0.05, r_max=0.45, a=2.6):
-    """Power-law sizes: lots of small debris, few boulders."""
+   
     u = rng.uniform()
     e = 1.0 - a
     return (r_min ** e + u * (r_max ** e - r_min ** e)) ** (1.0 / e)
 
 
 def _pick_rock_positions(rng, count, half, craters, spawn_clear, heights, res, rock_mask):
-    """
-    Most rocks go onto the rocky outcrop zones (rock_mask high) and in small
-    clusters; a few lone rocks sit on open sand.
-    """
+    
     placed = []
     attempts = 0
     while len(placed) < count and attempts < count * 80:
@@ -607,7 +575,7 @@ def _create_rocks(rng, positions, mesh_paths, mesh_heights):
                                                                               
 
 def _haze(color, amount):
-    """Blend a colour toward the sky colour (atmospheric haze)."""
+   
     return list(np.array(color) * (1.0 - amount) + np.array(SKY_RGB) * amount) + [1.0]
 
 
@@ -646,7 +614,7 @@ def _create_backdrop(rng, cache_dir, seed, ground_color, terrain_size, min_heigh
                                                                               
 
 def mars_gui_options():
-    """Options string for p.connect(p.GUI, options=...): sky colour + window size."""
+    
     r, g, b = SKY_RGB
     return ("--background_color_red=%.3f --background_color_green=%.3f "
             "--background_color_blue=%.3f --width=1280 --height=800" % (r, g, b))
@@ -661,7 +629,7 @@ def _configure(flag, value, **kwargs):
 
 
 def setup_mars_rendering(shadows=True, hide_panels=True):
-    """Sky colour, sun and shadows. Call right after p.connect()."""
+   
     if hide_panels:
         _configure(p.COV_ENABLE_GUI, 0)
     _configure(p.COV_ENABLE_RGB_BUFFER_PREVIEW, 0)
@@ -686,32 +654,7 @@ def create_mars_environment(
     with_backdrop=True,
     cache_dir=None,
 ):
-    """
-    Build the Martian world in the currently connected PyBullet client.
-
-    Parameters
-    ----------
-    seed               : same seed -> identical terrain and rocks
-    rock_count         : number of rocks / debris pieces (power-law sizes)
-    terrain_size       : side length of the drivable square, metres
-    grid_points        : heightfield resolution (256 -> ~0.2 m cells at 50 m)
-    crater_count       : number of shallow impact craters
-    relief             : terrain roughness multiplier (0.5 = calmer, 2 = rugged)
-    spawn_clear_radius : flat, rock-free radius around (0, 0) for the rover
-    with_backdrop      : add distant hills + far ground
-    cache_dir          : where generated texture / meshes are written
-
-    Returns a dict with:
-        ground / terrain : heightfield body id
-        rocks            : list of rock body ids
-        backdrop         : list of horizon body ids
-        craters          : list of {"x", "y", "r", "depth"}
-        heightmap        : numpy array [iy, ix] of terrain heights (m)
-        rock_mask        : numpy array [iy, ix], 1 on rocky outcrops, 0 on sand
-        height_at(x, y)  : terrain height in metres at a world position
-        terrain_size     : metres
-    """
-    rng = np.random.default_rng(seed)
+        rng = np.random.default_rng(seed)
 
     if cache_dir is None:
         project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -783,10 +726,7 @@ def create_mars_environment(
                                                                               
 
 def create_stone(x, y, ground_z, radius=0.4, height=0.6, yaw=0.0, seed=0):
-    """
-    Place one static Mars stone with collision, using the same mesh generator and
-    colours as the other rocks. Returns the body id.
-    """
+    
     rng = np.random.default_rng(1000 + seed)
     path = os.path.join(tempfile.gettempdir(), "mars_obstacle_stone_%d.obj" % seed)
     mesh_height = _make_rock_mesh(path, rng)
