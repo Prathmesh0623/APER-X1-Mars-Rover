@@ -211,7 +211,7 @@ class ScienceTarget:
 
 
 class TargetDatabase:
-    """All detected targets. A physical body is one entry; positions within merge_distance also merge."""
+    
 
     def __init__(self, cfg: ScienceConfig):
         self.cfg = cfg
@@ -245,7 +245,8 @@ class TargetDatabase:
         return best[1] if best else None
 
     def add(self, target_type, x, y, z, **kw):
-        """Return (target, is_new). Invalid coordinates are rejected (None, False)."""
+        
+      
         if not self.valid_coordinates(x, y, z):
             self.invalid_rejected += 1
             return None, False
@@ -284,7 +285,7 @@ class SampleRecord:
 
 
 class SampleManager:
-    """Unique IDs, verified status changes, JSON output."""
+    
 
     ORDER = [SampleStatus.TARGET_IDENTIFIED, SampleStatus.COLLECTION_PENDING, SampleStatus.COLLECTING,
              SampleStatus.COLLECTED, SampleStatus.STORED]
@@ -303,7 +304,7 @@ class SampleManager:
         return rec
 
     def set_status(self, rec: SampleRecord, status: SampleStatus, evidence: str, sim_time=0.0):
-        """The caller passes the verification evidence; an empty string is refused."""
+        
         if not evidence:
             raise ValueError("a sample status must be backed by verification evidence")
         order = {s: i for i, s in enumerate(self.ORDER)}
@@ -340,7 +341,7 @@ class SampleManager:
                                                                                                        
 
 class ScienceSim(aper.Sim):
-    """Sim that keeps the environment dict (Sim._load_world only returns height_at)."""
+   
 
     def __init__(self, args):
         self.captured_env = None
@@ -365,7 +366,7 @@ class ScienceSim(aper.Sim):
 
 
 class TrackedAutonomy(aper.AutonomousMission):
-    """The existing autonomous navigation, plus the true (ground-truth) distance driven for the report."""
+   
 
     def __init__(self, sim, arms):
         super().__init__(sim, arms)
@@ -383,8 +384,7 @@ class TrackedAutonomy(aper.AutonomousMission):
 
 
 class BayExitMixin:
-    """After the release, narrow the open gripper (still wider than the stone) so the fingers clear the
-    drawer wall. The original collision check (5 mm margin) then runs unchanged; nothing is disabled."""
+    
 
     EXIT_OPENING = 0.016                                                                                         
 
@@ -396,15 +396,11 @@ class BayExitMixin:
 
 
 class CoreSampleCollector(BayExitMixin, aper.SampleCollector):
-    """Phase 2 drill-core transfer (tray -> bay) with the bay-exit clearance fix."""
+    
 
 
 class TargetSampleCollector(BayExitMixin, aper.SampleCollector):
-    """Phase 2 SampleCollector, pointed at an EXISTING stone instead of a stone it spawns itself.
-
-    collect() is the unchanged original: open the bay, IK above the stone, lower, close the gripper,
-    require BOTH finger contacts, lift >= 0.10 m, carry, release in the bay, require the stone inside it.
-    """
+    
 
     def __init__(self, sim, arms, arm, target_body):
         super().__init__(sim, arms, arm=arm, from_tray=False)
@@ -432,7 +428,7 @@ class TargetSampleCollector(BayExitMixin, aper.SampleCollector):
 
 
 def patch_stats(height_at, x, y, radius, n=5):
-    """Plane fit over a square grid of terrain heights: (slope_deg, relief_m)."""
+   
     offs = np.linspace(-radius, radius, n)
     pts = [(dx, dy, float(height_at(x + dx, y + dy))) for dx in offs for dy in offs
            if math.hypot(dx, dy) <= radius + 1e-9]
@@ -444,7 +440,7 @@ def patch_stats(height_at, x, y, radius, n=5):
 
 
 def body_box(body):
-    """Axis-aligned box of a whole body: (centre xyz, extents xyz)."""
+    
     lo, hi = list(p.getAABB(body)[0]), list(p.getAABB(body)[1])
     for link in range(p.getNumJoints(body)):
         l2, h2 = p.getAABB(body, link)
@@ -512,7 +508,7 @@ class TargetDetector:
                       f"({sum(b['env_listed'] for b in self.bodies.values())} listed by the environment)")
 
     def register_fixture(self, stone_id, ledge_id):
-        """A sample stone created by this mission (its ledge is not a target, only an obstacle)."""
+       
         self.bodies[stone_id] = dict(source="mission_placed", placed=True, env_listed=False, ledge=ledge_id)
         centre, ext = body_box(ledge_id)
         self.obstacle_boxes.append((centre[0], centre[1], max(ext[0], ext[1]) / 2 + 0.3))
@@ -626,7 +622,7 @@ class TargetDetector:
         return groups
 
     def _lidar_only(self, rover, est):
-        """Obstacles that only the LiDAR knows about become LIDAR_ONLY targets (onboard detection)."""
+       
         hazards, added = self.sim.perception.hazards, 0
         for group in self._hazard_groups():
             kinds = {hazards[k][0] for k in group}
@@ -664,14 +660,14 @@ class TargetDetector:
                                                                                                        
 
 class DrillSiteFinder:
-    """Terrain patches where the drill axis (1.05 m to the rover's right) can safely be placed."""
+    
 
     def __init__(self, sim, cfg, db, detector):
         self.sim, self.cfg, self.db, self.detector = sim, cfg, db, detector
         self.grid = None
 
     def stand_poses(self, drill_xy, psi):
-        """Rover pose (centre) that puts the drill axis on drill_xy when the rover heads psi."""
+        
         s = self.cfg.drill_standoff_m
         stand = (drill_xy[0] - s * math.sin(psi), drill_xy[1] + s * math.cos(psi))
         pre = (stand[0] - self.cfg.drill_approach_m * math.cos(psi),
@@ -679,7 +675,7 @@ class DrillSiteFinder:
         return stand, pre
 
     def evaluate_patch(self, x, y):
-        """(ok, reasons, slope, relief) for a drill point from terrain heights and known rocks."""
+        
         cfg, reasons = self.cfg, []
         slope, relief = patch_stats(self.sim.height_at, x, y, cfg.drill_patch_radius_m, 7)
         if slope > cfg.drill_max_slope_deg:
@@ -749,8 +745,7 @@ class Evaluation:
 
 
 class TargetSelector:
-    """Scores targets. route_fn(target, kind) -> (status, length_m, message) is supplied by the mission,
-    status in {"OK", "PARTIAL", "NONE"}."""
+    
 
     def __init__(self, cfg: ScienceConfig, route_fn):
         self.cfg, self.route_fn = cfg, route_fn
@@ -796,7 +791,7 @@ class TargetSelector:
         return sum(w[k] * v for k, v in parts.items()) / sum(w.values()), parts
 
     def select(self, targets, kind, bay_free=True):
-        """Return (best Evaluation or None, all evaluations). Route checks only for the top candidates."""
+        
         evals, shortlist = [], []
         for t in targets:
             if (kind == "drill") != (t.target_type == TargetType.DRILL_SITE.value):
