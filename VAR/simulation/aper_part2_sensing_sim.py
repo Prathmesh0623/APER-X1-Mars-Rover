@@ -1,18 +1,3 @@
-"""
-APER-X1 Mars rover | Part 2 of 4 : sensing, displays and the simulation core
-===========================================================================
-Functionality in this file
-    1. LiDAR 3D scanning on the rotating sensor mast (Lidar)
-    2. Environment perception - ground and obstacle detection (Perception)
-    3. GPS receiver (GPSReceiver - simulated, Mars has no GPS satellites)
-    4. GPS tracker map window (GPSPanel)
-    5. LiDAR dashboard - point cloud and 360 deg sweep ring (Dashboard)
-    6. Camera panel (CameraPanel)
-    7. Simulation core (Sim - PyBullet setup, Mars world + rover loading, stepping,
-       sensor mast spin, follow camera, emergency stop)
-
-Needs part 1 (rover model, drive, suspension, monitor) and simulation/mars_environment.py.
-"""
 
 from __future__ import annotations
 import math
@@ -41,9 +26,9 @@ from simulation.aper_part1_rover_base import (
 )
 
 
-# ===========================================================================
-# LiDAR, ground detection, obstacle assessment
-# ===========================================================================
+                                                                             
+                                              
+                                                                             
 
 class Lidar:
     def __init__(self, model: RoverModel):
@@ -54,8 +39,8 @@ class Lidar:
                                     np.cos(el) * np.sin(az), np.sin(el)], axis=1)
         self.last = None
         self.scans = self.total_hits = 0
-        self.cloud = np.empty((0, 3))      # rolling, world frame
-        self.bin_scan = np.full(36, -10 ** 6)   # scan number when each 10-deg sector was last seen
+        self.cloud = np.empty((0, 3))                            
+        self.bin_scan = np.full(36, -10 ** 6)                                                      
 
     def scan(self):
         pos, orn = self.m.link_pose("lidar_sensor")
@@ -100,9 +85,9 @@ class Perception:
     """Elevation grid built only from LiDAR hits."""
 
     def __init__(self):
-        self.cells = {}          # (ix, iy) -> [zmin, zmax, last_seen]
+        self.cells = {}                                               
         self.dirty = set()
-        self.hazards = {}        # (ix, iy) -> (kind, height)
+        self.hazards = {}                                    
 
     def add(self, hits, now):
         for x, y, z in hits:
@@ -128,7 +113,7 @@ class Perception:
         pts = np.array(pts)
         design = np.c_[pts[:, 0], pts[:, 1], np.ones(len(pts))]
         coef = np.linalg.lstsq(design, pts[:, 2], rcond=None)[0]
-        keep = pts[:, 2] - design @ coef < 0.07      # reject points on rocks
+        keep = pts[:, 2] - design @ coef < 0.07                              
         if 5 <= keep.sum() < len(pts):
             coef = np.linalg.lstsq(design[keep], pts[keep, 2], rcond=None)[0]
         return coef
@@ -161,7 +146,7 @@ class Perception:
         self.dirty.clear()
 
     def hazard_points(self):
-        return np.array([((k[0] + 0.5) * CELL, (k[1] + 0.5) * CELL) for k in self.hazards]) \
+        return np.array([((k[0] + 0.5) * CELL, (k[1] + 0.5) * CELL) for k in self.hazards])\
             if self.hazards else np.empty((0, 2))
 
     def ground_report(self, x, y, yaw):
@@ -222,9 +207,9 @@ class Perception:
         return sorted(groups, key=lambda g: g["distance"])
 
 
-# ===========================================================================
-# Sensor dashboard
-# ===========================================================================
+                                                                             
+                  
+                                                                             
 
 class GPSReceiver:
     """Simulated GPS: position of the antenna with noise, as lat/lon on Mars.
@@ -443,7 +428,7 @@ class Dashboard:
         haz = perception.hazard_points()
         haz = (haz - pos[:2]) @ rot if len(haz) else haz
 
-        # Oblique 3D view (top panel): x forward, y left, z up.
+                                                               
         cv2.putText(img, "3D POINT CLOUD (12 m range)", (12, 22), 0, 0.55, (160, 220, 255), 1)
         for x, y, z in local[::2]:
             u = int(300 + (-y) * 24 + x * 6)
@@ -452,7 +437,7 @@ class Dashboard:
                 shade = int(clamp((z + 0.64) * 300, 0, 255))
                 img[v - 1:v + 1, u - 1:u + 1] = (80, 255 - shade // 2, 60 + shade * 3 // 4)
 
-        # Top view (bottom panel).
+                                  
         cx, cy, scale = 300, 500, 24.0
         cv2.putText(img, "TOP VIEW  green=returns  red=hazard", (12, 360),
                     0, 0.55, (160, 220, 255), 1)
@@ -467,7 +452,7 @@ class Dashboard:
             u, v = int(cx - y * scale), int(cy - x * scale)
             if 0 <= u < 600 and 370 <= v < 640:
                 cv2.circle(img, (u, v), 3, (60, 60, 235), -1)
-        for b in range(36):                       # 360 deg sweep-coverage ring
+        for b in range(36):                                                    
             age = lidar.scans - lidar.bin_scan[b]
             if age > 120:
                 colour = (60, 60, 60)
@@ -511,7 +496,7 @@ class CameraPanel:
     def capture(self, link):
         pos, orn = self.m.link_pose(link)
         rot = np.array(p.getMatrixFromQuaternion(orn)).reshape(3, 3)
-        eye = np.array(pos) + rot[:, 0] * 0.04          # just in front of the lens
+        eye = np.array(pos) + rot[:, 0] * 0.04                                     
         view = p.computeViewMatrix(eye.tolist(), (eye + rot[:, 0]).tolist(),
                                    rot[:, 2].tolist())
         width, height = CAMERA_SIZE
@@ -519,7 +504,7 @@ class CameraPanel:
         renderer = p.ER_BULLET_HARDWARE_OPENGL if self.gui else p.ER_TINY_RENDERER
         image = p.getCameraImage(width, height, view, proj, renderer=renderer)
         rgba = np.array(image[2], dtype=np.uint8).reshape(height, width, 4)
-        return np.ascontiguousarray(rgba[:, :, 2::-1])          # BGR for OpenCV
+        return np.ascontiguousarray(rgba[:, :, 2::-1])                          
 
     def update(self):
         a = self.active_arm
@@ -539,9 +524,9 @@ class CameraPanel:
             cv2.waitKey(1)
 
 
-# ===========================================================================
-# Simulation core: one place that advances physics and runs all controllers
-# ===========================================================================
+                                                                             
+                                                                           
+                                                                             
 
 class Sim:
     def __init__(self, args):
@@ -567,7 +552,7 @@ class Sim:
         self.height_at = self._load_world()
         self._load_rover()
 
-    # -- setup --------------------------------------------------------------
+                                                                             
     def _connect(self):
         if self.args.flat:
             self.env_api = None
@@ -587,7 +572,7 @@ class Sim:
         if cid < 0:
             raise RuntimeError("Could not connect to PyBullet.")
         if self.gui:
-            p.configureDebugVisualizer(p.COV_ENABLE_MOUSE_PICKING, 0)   # no more grabbing the rover
+            p.configureDebugVisualizer(p.COV_ENABLE_MOUSE_PICKING, 0)                               
         p.setAdditionalSearchPath(pybullet_data.getDataPath())
 
     def _configure_physics(self):
@@ -631,7 +616,7 @@ class Sim:
             for side in ("left", "right"):
                 p.changeDynamics(body, self.model.links[f"{a}_gripper_{side}_finger"],
                                  lateralFriction=1.5)
-        # Release every default motor, then give each joint its own controller.
+                                                                               
         for name, j in self.model.joints.items():
             if self.model.info[j][2] != p.JOINT_FIXED:
                 self.model.velocity_control(name, 0.0, 0.0)
@@ -645,7 +630,7 @@ class Sim:
         self.cameras = CameraPanel(self.model, self.gui)
         self.gps = GPSReceiver(self.model, self.height_at, self.spawn[:2], self.args.seed, self.gui)
         self.gps_panel = GPSPanel(self.gui)
-        # Arms start by holding their load pose; initialise() folds them smoothly.
+                                                                                  
         for a in ARM_PREFIXES:
             for i, part in enumerate(ARM_PARTS):
                 self.model.position_control(f"{a}_{part}_joint", 0.0, ARM_FORCE[i], ARM_SPEED)
@@ -654,16 +639,16 @@ class Sim:
         self.model.position_control("drill_deploy_joint", 0.0, 80.0, 0.2)
         self.model.position_control("drill_extension_joint", 0.0, DRILL_FORCE, 0.1)
         self.model.velocity_control("drill_spin_joint", 0.0, 5.0)
-        self.mast_spin()            # rotates continuously from landing to shutdown
+        self.mast_spin()                                                           
         self.auto_lidar = True
         self.monitor.update()
-        if self.gui:        # set once; never touched again so the mouse stays free
+        if self.gui:                                                               
             p.resetDebugVisualizerCamera(7.0, 50, -25, (self.spawn[0], self.spawn[1],
                                                          self.spawn[2] - 1.0))
         print(f"[ROVER] Loaded {p.getNumJoints(body)} joints; sprung mass "
               f"{self.suspension.sprung_mass:.1f} kg")
 
-    # -- simple actuators ----------------------------------------------------
+                                                                              
     def set_gripper(self, arm, opening):
         for side in ("left", "right"):
             self.model.position_control(f"{arm}_gripper_{side}_joint", opening,
@@ -678,7 +663,7 @@ class Sim:
         target = round(q / (2 * math.pi)) * 2 * math.pi
         self.model.position_control("sensor_mast_rotation_joint", target, MAST_FORCE, 1.5)
 
-    # -- stepping ------------------------------------------------------------
+                                                                              
     @property
     def now(self):
         return self.step_count * TIME_STEP
@@ -737,7 +722,7 @@ class Sim:
         if self._due("keys", 0.1):
             keys = p.getKeyboardEvents()
             if ord("f") in keys and keys[ord("f")] & p.KEY_WAS_TRIGGERED:
-                self.follow_cam = not self.follow_cam      # F = follow on / off
+                self.follow_cam = not self.follow_cam                           
                 print(f"[CAMERA] follow rover: {'ON' if self.follow_cam else 'OFF'}")
         if self.follow_cam and self._due("follow", 0.05):
             self.focus_camera()
@@ -748,7 +733,7 @@ class Sim:
         p.resetDebugVisualizerCamera(cam[10], cam[8], cam[9], self.monitor.data["pos"])
 
     def _pace(self):
-        # Optional (--realtime). Sleep in batches: sleeping every 1/240 s is too coarse.
+                                                                                        
         if self._wall is None:
             self._wall = time.perf_counter() - self.now
         ahead = self.now - (time.perf_counter() - self._wall)
@@ -763,7 +748,7 @@ class Sim:
         self.status = "UNSAFE - stopping"
         self.drive.stop_rover()
         self.model.velocity_control("drill_spin_joint", 0.0, 5.0)
-        for name in [f"{a}_{part}_joint" for a in ARM_PREFIXES for part in ARM_PARTS] \
+        for name in [f"{a}_{part}_joint" for a in ARM_PREFIXES for part in ARM_PARTS]\
                 + ["drill_extension_joint"]:
             self.model.position_control(name, self.model.q(name), 80.0, 0.2)
         for _ in range(int(4.0 / TIME_STEP)):
@@ -802,7 +787,7 @@ class Sim:
         near = self.obstacle_list[0] if self.obstacle_list else None
         g = self.ground
         folded = sum(1 for s in self.arm_state.values() if s == "folded")
-        steer = math.degrees(m.q("front_left_steering_joint")), \
+        steer = math.degrees(m.q("front_left_steering_joint")),\
             math.degrees(m.q("front_right_steering_joint"))
         lines = [
             f"Phase: {self.status}",
@@ -827,7 +812,7 @@ class Sim:
         self._text_id = p.addUserDebugText(
             f"{self.status} | wp {self.waypoint_text}",
             [d["pos"][0], d["pos"][1], d["pos"][2] + 1.6], [1, 1, 1], 1.2, **kwargs)
-        if scan is not None:        # three beams show the LiDAR fan turning with the mast
+        if scan is not None:                                                              
             origin = scan["sensor_pos"]
             rot = np.array(p.getMatrixFromQuaternion(scan["sensor_orn"])).reshape(3, 3)
             ends = []
