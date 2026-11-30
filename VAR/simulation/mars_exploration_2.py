@@ -1,16 +1,4 @@
-"""
-APER-X1 Phase 3 | Mars science exploration, file 2 of 2 : mission, report and tests
-===================================================================================
-Functionality in this file
-    1. Mission result and report (decide_result, build_report, print_summary, LIMITATIONS)
-    2. Science mission state machine (ScienceMission):
-       initialisation -> exploration -> detection -> selection -> arm collection
-       -> drilling -> continue -> return to base -> report
-    3. Logic tests that need no physics (Checks, logic_tests)
-    4. Physical checks for each --test preset (physical_checks)
 
-Needs mars_exploration_1.py (data model, detection, selection) in the same folder.
-"""
 
 from __future__ import annotations
 
@@ -29,9 +17,9 @@ from mars_exploration_1 import (
 )
 
 
-# =====================================================================================================
-# FUNCTIONALITY 7 - MISSION REPORT (pure functions, testable without physics)
-# =====================================================================================================
+                                                                                                       
+                                                                             
+                                                                                                       
 
 def decide_result(cfg, safety_stop, fatal, return_verified, arm_stored, drill_stored):
     """Mission status. Success is never reported when a required operation failed."""
@@ -43,7 +31,7 @@ def decide_result(cfg, safety_stop, fatal, return_verified, arm_stored, drill_st
     if required_ok and return_verified and not fatal:
         return MissionResult.COMPLETED
     if arm_stored + drill_stored > 0 or return_verified:
-        return MissionResult.PARTIALLY_COMPLETED if (arm_stored + drill_stored > 0) \
+        return MissionResult.PARTIALLY_COMPLETED if (arm_stored + drill_stored > 0)\
             else MissionResult.FAILED
     return MissionResult.FAILED
 
@@ -116,9 +104,9 @@ def print_summary(report):
     print(line)
 
 
-# =====================================================================================================
-# THE SCIENCE MISSION: state machine + all subsystems
-# =====================================================================================================
+                                                                                                       
+                                                     
+                                                                                                       
 
 LIMITATIONS = [
     "Target detection is simulator-assisted: positions and sizes come from PyBullet, gated by the LiDAR "
@@ -179,7 +167,7 @@ class ScienceMission:
             MissionState.MISSION_REPORT: self.st_report,
         }
 
-    # -- state machine ----------------------------------------------------------------------------------
+                                                                                                         
     def transition(self, new, note=""):
         self.transitions.append(dict(from_state=self.state.value if self.state else None,
                                      to_state=new.value, sim_time_s=round(self.sim.now, 1), note=note))
@@ -196,7 +184,7 @@ class ScienceMission:
         self.transition(MissionState.MISSION_INITIALIZATION)
         while self.state not in TERMINAL_STATES:
             if self.state not in (MissionState.RETURN_TO_BASE, MissionState.MISSION_REPORT,
-                                  MissionState.MISSION_INITIALIZATION) \
+                                  MissionState.MISSION_INITIALIZATION)\
                     and self.sim.now - self.t0_sim > self.cfg.mission_timeout_s:
                 self.notes.append("mission timeout reached")
                 self.transition(MissionState.RETURN_TO_BASE, "mission timeout")
@@ -206,7 +194,7 @@ class ScienceMission:
                 nxt, note = self.handlers[current]()
             except aper.MissionAbort as exc:
                 nxt, note = self._on_abort(current, exc)
-            except Exception as exc:                       # never leave the mission half-reported
+            except Exception as exc:                                                              
                 import traceback
                 traceback.print_exc()
                 self.fatal = f"{type(exc).__name__}: {exc}"
@@ -231,7 +219,7 @@ class ScienceMission:
         self.notes.append(f"safety stop: {exc}")
         return MissionState.MISSION_REPORT, f"safe stop: {exc}"
 
-    # -- driving helpers --------------------------------------------------------------------------------
+                                                                                                         
     def stop_and_settle(self):
         a = self.auto
         a.drive.stop_rover()
@@ -260,7 +248,7 @@ class ScienceMission:
                 q = (goal[0] + radius * math.cos(math.radians(deg)),
                      goal[1] + radius * math.sin(math.radians(deg)))
                 ix, iy = grid.to_cell(*q)
-                if grid.inside(ix, iy) and 2 <= ix < grid.nx - 2 and 2 <= iy < grid.ny - 2 \
+                if grid.inside(ix, iy) and 2 <= ix < grid.nx - 2 and 2 <= iy < grid.ny - 2\
                         and not blocked[iy, ix]:
                     return q
         return None
@@ -295,14 +283,14 @@ class ScienceMission:
         length = sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
         return ("PARTIAL" if planner.partial else "OK"), length, planner.message
 
-    # -- arm geometry -------------------------------------------------------------------------------------
+                                                                                                           
     def arm_site_local(self, arm):
         (mx, my, _), _ = self.arms.mount_frame(arm)
-        return (mx - 0.34, my)            # the first site the Phase 2 collector tries (radius 0.34, 180 deg)
+        return (mx - 0.34, my)                                                                               
 
     def arm_dock_plan(self, target, arm):
         rover = self.auto.pose()
-        psi = math.atan2(target.y - rover[1], target.x - rover[0])      # rover ends facing away
+        psi = math.atan2(target.y - rover[1], target.x - rover[0])                              
         off = rot2(psi, self.arm_site_local(arm))
         centre = (target.x - off[0], target.y - off[1])
         predock = (centre[0] + self.cfg.arm_predock_m * math.cos(psi),
@@ -338,10 +326,10 @@ class ScienceMission:
             return "NONE", 0.0, "working position is blocked"
         return self.route_to(pre)
 
-    # -- STAGE 1: initialisation --------------------------------------------------------------------------
+                                                                                                           
     def st_initialization(self):
         cfg, sim = self.cfg, self.sim
-        self.base.initialise()                                  # landing, settle, stow (Phase 2)
+        self.base.initialise()                                                                   
         self.base.require("wheel direction", self.base.tests.calibrate_direction)
         self.auto = TrackedAutonomy(sim, self.arms)
         ok, detail = self.auto.initialise()
@@ -396,7 +384,7 @@ class ScienceMission:
 
     def _site_ok(self, x, y, psi):
         cfg, sim = self.cfg, self.sim
-        # the stone itself, and the reversing run beyond it (predock side), must be flat and clear of rocks
+                                                                                                           
         for s in (0.0, 1.5, 3.0, 4.5, 6.0):
             px, py = x + s * math.cos(psi), y + s * math.sin(psi)
             if abs(px) > cfg.map_limit_m - 2 or abs(py) > cfg.map_limit_m - 2:
@@ -429,12 +417,12 @@ class ScienceMission:
         log("SITE", f"mission-placed sample stone on a ledge at ({x:.2f}, {y:.2f}) "
                     f"(no arm-collectable stone existed in the environment)")
 
-    # -- STAGE 2: exploration -------------------------------------------------------------------------------
+                                                                                                             
     def st_exploration(self):
         auto = self.auto
         if not self.mapped_once:
             self.mapped_once = True
-            ok, detail = auto.initial_mapping()                  # one full mast turn: LiDAR scan + map
+            ok, detail = auto.initial_mapping()                                                        
             log("MAP", detail)
             if not ok:
                 self.notes.append(f"initial mapping weak: {detail}")
@@ -465,7 +453,7 @@ class ScienceMission:
             return ok
         return False
 
-    # -- detection --------------------------------------------------------------------------------------------
+                                                                                                               
     def st_detection(self):
         new, updated = self.detector.update()
         by_type = {}
@@ -474,7 +462,7 @@ class ScienceMission:
         log("DETECT", f"{new} new, {updated} updated, {len(self.db)} in database {by_type}")
         return MissionState.TARGET_SELECTION, f"{len(self.db)} targets known"
 
-    # -- selection ----------------------------------------------------------------------------------------------
+                                                                                                                 
     def _log_ranking(self, evals, kind):
         valid = sorted((e for e in evals if e.valid), key=lambda e: -e.score)
         for e in valid[:3]:
@@ -526,7 +514,7 @@ class ScienceMission:
                                 f"selected score {best.score:.2f}, route verified to {self.dock['predock']}")
         return MissionState.NAVIGATION_TO_TARGET, f"{t.target_id} with arm {arm}"
 
-    # -- STAGE 4 / 5: arm collection ------------------------------------------------------------------------
+                                                                                                             
     def _fail_target(self, reason, drill=False):
         t, rec = self.target, self.sample
         if t is not None:
@@ -577,8 +565,8 @@ class ScienceMission:
             pos, orn = sim.model.base_pose()
             yaw = p.getEulerFromQuaternion(orn)[2]
             rel = (pos[0] - c[0], pos[1] - c[1])
-            a = rel[0] * ax[0] + rel[1] * ax[1]                  # >0: still short of the dock pose
-            e = rel[0] * nx[0] + rel[1] * nx[1]                  # lateral offset, left positive
+            a = rel[0] * ax[0] + rel[1] * ax[1]                                                    
+            e = rel[0] * nx[0] + rel[1] * nx[1]                                                 
             h = aper.wrap_angle(yaw - psi)
             if self.min_clearance(watch) < cfg.dock_clearance_m:
                 self.stop_and_settle()
@@ -596,7 +584,7 @@ class ScienceMission:
             drive.drive_backward(cfg.dock_speed)
             auto.tick(16)
         self.stop_and_settle()
-        for _ in range(4):                                       # fine adjustment after braking
+        for _ in range(4):                                                                      
             ok, why = collector.reachable()
             if ok:
                 return True, "docked: stone reachable by the arm, collision-free arm path"
@@ -649,7 +637,7 @@ class ScienceMission:
         self.auto.tick(1)
         return MissionState.NEXT_TARGET_SELECTION, f"{rec.sample_id} stored"
 
-    # -- STAGE 6 / 7: drilling -------------------------------------------------------------------------------
+                                                                                                              
     def st_drill_selection(self):
         rover = self.auto.pose()
         self.finder.find(rover)
@@ -723,7 +711,7 @@ class ScienceMission:
             return MissionState.NEXT_TARGET_SELECTION, msg
         self.samples.set_status(rec, SampleStatus.COLLECTING, "drill pre-checks passed: " + msg, sim.now)
         self.stats["drill_attempts"] += 1
-        ok, detail = self.drill.operate(self.arms)       # deploys, finds contact, drills, retracts the bit
+        ok, detail = self.drill.operate(self.arms)                                                         
         log("DRILL", f"{'OK' if ok else 'FAILED'}: {detail}")
         if not ok:
             self.stats["drill_failed"] += 1
@@ -742,7 +730,7 @@ class ScienceMission:
     def st_sample_storage(self):
         sim, t, rec = self.sim, self.target, self.sample
         collector = CoreSampleCollector(sim, self.arms, self.cfg.drill_core_arm, from_tray=True)
-        stored, msg = collector.collect()                # core from the tray -> sample bay (rear-right arm)
+        stored, msg = collector.collect()                                                                   
         stored = stored and collector._in_drawer()
         stowed = self._stow_drill()
         if not stored:
@@ -760,7 +748,7 @@ class ScienceMission:
         self.auto.tick(1)
         return MissionState.NEXT_TARGET_SELECTION, f"{rec.sample_id} stored"
 
-    # -- STAGE 8: continue ------------------------------------------------------------------------------------
+                                                                                                               
     def st_next_target(self):
         why = self._stop_conditions()
         if why:
@@ -771,7 +759,7 @@ class ScienceMission:
             return MissionState.RETURN_TO_BASE, "target limit reached"
         return MissionState.TARGET_DETECTION, f"continuing: {self.plan_queue}"
 
-    # -- STAGE 9: return to base -------------------------------------------------------------------------------
+                                                                                                                
     def st_return_to_base(self):
         sim, cfg = self.sim, self.cfg
         self.return_status = "IN_PROGRESS"
@@ -789,7 +777,7 @@ class ScienceMission:
             self.notes.append(f"did not reach the base (true distance {self.return_error} m)")
         return MissionState.MISSION_REPORT, self.return_status
 
-    # -- STAGE 10: report ---------------------------------------------------------------------------------------
+                                                                                                                 
     def collect_report_data(self, end_wall_iso):
         a, sim = self.auto, self.sim
         if a is not None:
@@ -820,7 +808,7 @@ class ScienceMission:
     def st_report(self):
         if p.isConnected():
             try:
-                self.base.shutdown()                         # existing stow: drill, arms, bay, mast hold
+                self.base.shutdown()                                                                     
             except aper.MissionAbort as exc:
                 self.notes.append(f"shutdown: {exc}")
         data = self.collect_report_data(now_iso())
@@ -839,9 +827,9 @@ class ScienceMission:
         return MissionState.MISSION_COMPLETED, status
 
 
-# =====================================================================================================
-# TESTS
-# =====================================================================================================
+                                                                                                       
+       
+                                                                                                       
 
 class Checks:
     def __init__(self, title):
