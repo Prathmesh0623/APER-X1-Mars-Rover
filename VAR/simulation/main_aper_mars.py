@@ -209,7 +209,7 @@ class ScienceTarget:
 
 
 class TargetDatabase:
-    """All detected targets. A physical body is one entry; positions within merge_distance also merge."""
+    
 
     def __init__(self, cfg: ScienceConfig):
         self.cfg = cfg
@@ -282,8 +282,6 @@ class SampleRecord:
 
 
 class SampleManager:
-    """Unique IDs, verified status changes, JSON output."""
-
     ORDER = [SampleStatus.TARGET_IDENTIFIED, SampleStatus.COLLECTION_PENDING, SampleStatus.COLLECTING,
              SampleStatus.COLLECTED, SampleStatus.STORED]
 
@@ -301,7 +299,7 @@ class SampleManager:
         return rec
 
     def set_status(self, rec: SampleRecord, status: SampleStatus, evidence: str, sim_time=0.0):
-        """The caller passes the verification evidence; an empty string is refused."""
+       
         if not evidence:
             raise ValueError("a sample status must be backed by verification evidence")
         order = {s: i for i, s in enumerate(self.ORDER)}
@@ -338,7 +336,7 @@ class SampleManager:
                                                                                                        
 
 class ScienceSim(aper.Sim):
-    """Sim that keeps the environment dict (Sim._load_world only returns height_at)."""
+   
 
     def __init__(self, args):
         self.captured_env = None
@@ -363,7 +361,7 @@ class ScienceSim(aper.Sim):
 
 
 class TrackedAutonomy(aper.AutonomousMission):
-    """The existing autonomous navigation, plus the true (ground-truth) distance driven for the report."""
+    
 
     def __init__(self, sim, arms):
         super().__init__(sim, arms)
@@ -381,8 +379,7 @@ class TrackedAutonomy(aper.AutonomousMission):
 
 
 class BayExitMixin:
-    """After the release, narrow the open gripper (still wider than the stone) so the fingers clear the
-    drawer wall. The original collision check (5 mm margin) then runs unchanged; nothing is disabled."""
+   
 
     EXIT_OPENING = 0.016                                                                                         
 
@@ -394,15 +391,11 @@ class BayExitMixin:
 
 
 class CoreSampleCollector(BayExitMixin, aper.SampleCollector):
-    """Phase 2 drill-core transfer (tray -> bay) with the bay-exit clearance fix."""
+    
 
 
 class TargetSampleCollector(BayExitMixin, aper.SampleCollector):
-    """Phase 2 SampleCollector, pointed at an EXISTING stone instead of a stone it spawns itself.
-
-    collect() is the unchanged original: open the bay, IK above the stone, lower, close the gripper,
-    require BOTH finger contacts, lift >= 0.10 m, carry, release in the bay, require the stone inside it.
-    """
+    
 
     def __init__(self, sim, arms, arm, target_body):
         super().__init__(sim, arms, arm=arm, from_tray=False)
@@ -430,7 +423,7 @@ class TargetSampleCollector(BayExitMixin, aper.SampleCollector):
 
 
 def patch_stats(height_at, x, y, radius, n=5):
-    """Plane fit over a square grid of terrain heights: (slope_deg, relief_m)."""
+    
     offs = np.linspace(-radius, radius, n)
     pts = [(dx, dy, float(height_at(x + dx, y + dy))) for dx in offs for dy in offs
            if math.hypot(dx, dy) <= radius + 1e-9]
@@ -442,7 +435,7 @@ def patch_stats(height_at, x, y, radius, n=5):
 
 
 def body_box(body):
-    """Axis-aligned box of a whole body: (centre xyz, extents xyz)."""
+   
     lo, hi = list(p.getAABB(body)[0]), list(p.getAABB(body)[1])
     for link in range(p.getNumJoints(body)):
         l2, h2 = p.getAABB(body, link)
@@ -510,7 +503,7 @@ class TargetDetector:
                       f"({sum(b['env_listed'] for b in self.bodies.values())} listed by the environment)")
 
     def register_fixture(self, stone_id, ledge_id):
-        """A sample stone created by this mission (its ledge is not a target, only an obstacle)."""
+      
         self.bodies[stone_id] = dict(source="mission_placed", placed=True, env_listed=False, ledge=ledge_id)
         centre, ext = body_box(ledge_id)
         self.obstacle_boxes.append((centre[0], centre[1], max(ext[0], ext[1]) / 2 + 0.3))
@@ -528,7 +521,7 @@ class TargetDetector:
         return TargetType.LARGE_ROCK.value
 
     def arm_geometry_ok(self, ext, height_above_ground):
-        """Can the existing gripper close on it, and is it high enough for the existing arm?"""
+        
         width = min(ext[0], ext[1])
         longest = max(ext[0], ext[1], ext[2])
         if not (self.cfg.arm_object_min_m <= width and longest <= self.cfg.arm_object_max_m):
@@ -624,7 +617,7 @@ class TargetDetector:
         return groups
 
     def _lidar_only(self, rover, est):
-        """Obstacles that only the LiDAR knows about become LIDAR_ONLY targets (onboard detection)."""
+        
         hazards, added = self.sim.perception.hazards, 0
         for group in self._hazard_groups():
             kinds = {hazards[k][0] for k in group}
@@ -662,14 +655,13 @@ class TargetDetector:
                                                                                                        
 
 class DrillSiteFinder:
-    """Terrain patches where the drill axis (1.05 m to the rover's right) can safely be placed."""
-
+   
     def __init__(self, sim, cfg, db, detector):
         self.sim, self.cfg, self.db, self.detector = sim, cfg, db, detector
         self.grid = None
 
     def stand_poses(self, drill_xy, psi):
-        """Rover pose (centre) that puts the drill axis on drill_xy when the rover heads psi."""
+       
         s = self.cfg.drill_standoff_m
         stand = (drill_xy[0] - s * math.sin(psi), drill_xy[1] + s * math.cos(psi))
         pre = (stand[0] - self.cfg.drill_approach_m * math.cos(psi),
@@ -677,7 +669,7 @@ class DrillSiteFinder:
         return stand, pre
 
     def evaluate_patch(self, x, y):
-        """(ok, reasons, slope, relief) for a drill point from terrain heights and known rocks."""
+        
         cfg, reasons = self.cfg, []
         slope, relief = patch_stats(self.sim.height_at, x, y, cfg.drill_patch_radius_m, 7)
         if slope > cfg.drill_max_slope_deg:
@@ -747,8 +739,7 @@ class Evaluation:
 
 
 class TargetSelector:
-    """Scores targets. route_fn(target, kind) -> (status, length_m, message) is supplied by the mission,
-    status in {"OK", "PARTIAL", "NONE"}."""
+    
 
     def __init__(self, cfg: ScienceConfig, route_fn):
         self.cfg, self.route_fn = cfg, route_fn
@@ -794,7 +785,7 @@ class TargetSelector:
         return sum(w[k] * v for k, v in parts.items()) / sum(w.values()), parts
 
     def select(self, targets, kind, bay_free=True):
-        """Return (best Evaluation or None, all evaluations). Route checks only for the top candidates."""
+       
         evals, shortlist = [], []
         for t in targets:
             if (kind == "drill") != (t.target_type == TargetType.DRILL_SITE.value):
@@ -832,7 +823,7 @@ class TargetSelector:
                                                                                                        
 
 def decide_result(cfg, safety_stop, fatal, return_verified, arm_stored, drill_stored):
-    """Mission status. Success is never reported when a required operation failed."""
+    
     if safety_stop:
         return MissionResult.STOPPED_FOR_SAFETY
     if fatal and arm_stored + drill_stored == 0:
@@ -852,7 +843,7 @@ REQUIRED_REPORT_KEYS = (
 
 
 def build_report(data: dict):
-    """data is gathered by ScienceMission.collect_report_data(); the layout follows the specification."""
+   
     cfg = data["cfg"]
     result = decide_result(cfg, data["safety_stop"], data["fatal"], data["return_verified"],
                            data["arm_stored"], data["drill_stored"])
@@ -987,7 +978,7 @@ class ScienceMission:
         self.sim.status = new.value.lower()
 
     def request_return(self):
-        """Operator return command (the 'return command is issued' trigger)."""
+       
         self.return_requested = True
 
     def run(self):
@@ -1064,7 +1055,7 @@ class ScienceMission:
         return None
 
     def navigate_to(self, goal, label, exact=False):
-        """One navigation leg with the existing planner (A*), tracker, avoidance and replanning."""
+        
         auto, sim = self.auto, self.sim
         ok, why = self.prepare_to_drive()
         if not ok:
@@ -1209,7 +1200,7 @@ class ScienceMission:
         return True
 
     def _create_sample_fixture(self, x, y, psi):
-        """Ledge + stone: the same fixture Phase 2's SampleCollector builds, placed where the rover can dock."""
+       
         size, ledge_h = aper.SampleCollector.SIZE, aper.SAMPLE_LEDGE_HEIGHT
         gz = float(self.sim.height_at(x, y))
         orn = p.getQuaternionFromEuler((0, 0, psi))
@@ -1361,7 +1352,7 @@ class ScienceMission:
         self.stop_and_settle()
 
     def dock_to_sample(self, collector, ledge):
-        """Reverse onto the sample until the existing IK says the rear arm can reach it."""
+      
         cfg, sim, auto = self.cfg, self.sim, self.auto
         drive, plan = auto.drive, self.dock
         psi, c = plan["psi"], plan["center"]
@@ -1655,7 +1646,7 @@ class Checks:
 
 
 def logic_tests():
-    """Tests 1(db), 2, 5, 7 on synthetic data: no physics, no claims about the simulator."""
+   
     cfg = ScienceConfig(sample_output_dir=OUTPUT_DIR / "_selftest", report_output_dir=OUTPUT_DIR / "_selftest")
     c = Checks("logic")
     print("\nTEST 1 - target database")
@@ -1767,7 +1758,7 @@ def logic_tests():
 
 
 def physical_checks(mission: ScienceMission, preset):
-    """Judge a physical test from measured results, never from 'the function ran'."""
+    
     sim, c, rep = mission.sim, Checks(preset), mission.report
     print(f"\nTEST RESULTS ({preset})")
     if preset == "detection":
