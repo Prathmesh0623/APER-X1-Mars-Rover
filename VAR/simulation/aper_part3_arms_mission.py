@@ -47,7 +47,7 @@ class ArmController:
         return [self.m.q(n) for n in self.joint_names(arm)]
 
     def mount_frame(self, arm):
-        """Pose of the arm base joint frame in the rover frame (no yaw applied)."""
+        
         if arm not in self._mounts:
             info = self.m.info[self.m.j(f"{arm}_arm_base_rotation_joint")]
                                                                                             
@@ -60,7 +60,7 @@ class ArmController:
         return self._mounts[arm]
 
     def solve_ik(self, arm, target_base, pitch):
-        """Analytic IK. target_base is in the rover frame; pitch is positive down."""
+        
         (mx, my, mz), mount_yaw = self.mount_frame(arm)
         dx, dy = target_base[0] - mx, target_base[1] - my
         c, s = math.cos(mount_yaw), math.sin(mount_yaw)
@@ -91,7 +91,7 @@ class ArmController:
                                   physicsClientId=self.ghost_cid)
 
     def path_problem(self, arm, start, goal):
-        """Return a description of the first collision on a joint path, or None."""
+        
         self._sync_ghost()
         g, cid = self.ghost, self.ghost_cid
         names = [f"{arm}_{n}" for n in ("upper_arm_link", "forearm_link", "arm_wrist_link",
@@ -132,7 +132,7 @@ class ArmController:
         return None
 
     def move(self, arm, goal, check=True, tolerance=0.07):
-        """Smooth joint-space motion; verifies the joints actually arrived."""
+        
         start = self.angles(arm)
         if check:
             problem = self.path_problem(arm, start, goal)
@@ -156,7 +156,7 @@ class ArmController:
         return arrived
 
     def fold_together(self, on_step=None):
-        """Fold all four arms at the same time (used during the descent)."""
+        
         starts = {a: self.angles(a) for a in ARM_PREFIXES}
         for a, start in starts.items():
             problem = self.path_problem(a, start, ARM_FOLDED)
@@ -237,7 +237,7 @@ class ArmController:
 
 
 class SampleCollector:
-    """Pick a small rock with the rear-left arm and put it in the sample bay."""
+   
 
     SIZE = 0.08
     DRAWER_OPEN = 0.45
@@ -262,10 +262,7 @@ class SampleCollector:
         return None, None
 
     def _choose_site(self, ledge_height):
-        """Find a reachable, collision-free sample position beside the arm.
-
-        ledge_height = 0 asks whether a rock lying on the ground is reachable.
-        """
+        
         pos, orn = self.m.base_pose()
         (mx, my, _), _ = self.arms.mount_frame(self.ARM)
         for radius in (0.34, 0.30, 0.40, 0.26):
@@ -304,7 +301,7 @@ class SampleCollector:
                          spinningFriction=0.01)
 
     def _load_tray(self):
-        """Put a simulated drill core on the tray (PyBullet cannot cut real soil)."""
+        
         pos, orn = self.m.link_pose("drill_tray")
         centre, _ = p.multiplyTransforms(pos, orn, (0, 0, CORE_HALF[2] + 0.004), (0, 0, 0, 1))
         (mx, my, _), _ = self.arms.mount_frame(self.ARM)
@@ -467,7 +464,7 @@ class Drill:
         return ok
 
     def deploy(self, distance):
-        """Slide the drill assembly out of (or back into) the rover side."""
+        
         self.m.position_control("drill_deploy_joint", distance, 80.0, 0.45)
         ok = self.sim.run_until(
             lambda: abs(self.m.q("drill_deploy_joint") - distance) < 0.01, 12.0)
@@ -545,7 +542,7 @@ class Navigator:
         self.avoidances = 0
 
     def clear_distance(self, curvature, direction=1):
-        """Distance the swept rover footprint can travel before a measured hazard."""
+        
         hazards = self.sim.perception.hazard_points()
         if not len(hazards):
             return LOOKAHEAD
@@ -575,7 +572,7 @@ class Navigator:
         self.sim.run(2 * math.pi / MAST_SPEED + 0.3)
 
     def reverse(self, distance=1.0):
-        """Back away, only while the measured area behind stays clear."""
+        
         sim = self.sim
         sim.brake_and_settle()
         self.drive.set_curvature(0.0)
@@ -842,7 +839,7 @@ class Tests:
                           f"last scan {sim.lidar.last['valid']}/{sim.lidar.last['rays']}")
 
     def perception(self):
-        """Place a known block ahead and require the LiDAR pipeline to find it."""
+        
         sim = self.sim
         sim.brake_and_settle()
         d = sim.monitor.data
@@ -919,7 +916,7 @@ class Mission:
             raise MissionAbort(f"essential step failed: {name}")
 
     def land(self):
-        """Powered descent with simulated thrusters while all arms fold."""
+        
         sim, body = self.sim, self.sim.model.body
         sim.status = "landing"
         mass = sum(p.getDynamicsInfo(body, i)[0] for i in sim.model.links.values())
@@ -1033,7 +1030,7 @@ class Mission:
         self.roam()                                                       
 
     def roam_targets(self, count):
-        """Random points around the landing site (offsets, metres), reproducible per seed."""
+       
         rng = random.Random(self.sim.args.seed * 31 + 7)
         base = rng.uniform(0, 2 * math.pi)
         out = []
@@ -1044,7 +1041,7 @@ class Mission:
         return out
 
     def roam(self):
-        """Task 7: drive to random places on Mars while the GPS tracks the rover."""
+        
         sim = self.sim
         navigator = Navigator(sim, self.arms)
         sim.status = "7 roaming (GPS tracking)"
